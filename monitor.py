@@ -1,5 +1,9 @@
 import time
 
+from configuracao import (
+    carregar_configuracoes
+)
+
 from coleta import (
     coletar_cpu,
     coletar_memoria,
@@ -7,7 +11,6 @@ from coleta import (
 )
 
 from funcoes import (
-    escolher_limite,
     normalizar_cpu,
     verificar_cpu,
     verificar_memoria,
@@ -30,7 +33,8 @@ def executar_ciclo(
     limite_memoria,
     limite_disco,
     estados_alerta,
-    estados_proximidade
+    estados_proximidade,
+    intervalo
 ):
 
     cpu = coletar_cpu()
@@ -141,12 +145,15 @@ def executar_ciclo(
     if novos_alertas:
         registrar_alertas(novos_alertas)
 
-    exibir_rodape()
+    exibir_rodape(intervalo)
 
 def main():
-    limite_cpu = escolher_limite("CPU")
-    limite_memoria = escolher_limite("memória")
-    limite_disco = escolher_limite("disco")
+    configuracoes = carregar_configuracoes()
+
+    limite_cpu = configuracoes["limites"]["cpu"]
+    limite_memoria = configuracoes["limites"]["memoria"]
+    limite_disco = configuracoes["limites"]["disco"]
+    intervalo = configuracoes["intervalo"]
 
     estados_alerta = {
         "cpu": False,
@@ -166,10 +173,11 @@ def main():
             limite_memoria,
             limite_disco,
             estados_alerta,
-            estados_proximidade
+            estados_proximidade,
+            intervalo
         )
 
-        time.sleep(1)
+        time.sleep(intervalo)
 
 if __name__ == "__main__":
     main()

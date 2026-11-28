@@ -22,17 +22,23 @@ class TestarMonitor(unittest.TestCase):
 
     def test_executar_arquivo_diretamente(self):
         with (
-            patch("funcoes.escolher_limite", return_value=80) as mock_escolher,
+            patch(
+                "configuracao.carregar_configuracoes",
+                return_value={
+                    "limites": {
+                        "cpu": 80,
+                        "memoria": 80,
+                        "disco": 80
+                    },
+                    "intervalo": 1
+                }
+            ) as mock_configuracoes,
             patch("coleta.coletar_cpu", side_effect=StopIteration) as mock_cpu
         ):
             with self.assertRaises(StopIteration):
                 runpy.run_path("monitor.py", run_name="__main__")
 
-        mock_escolher.assert_has_calls([
-            call("CPU"),
-            call("memória"),
-            call("disco")
-        ])
+        mock_configuracoes.assert_called_once()
 
         mock_cpu.assert_called_once()
     
@@ -40,9 +46,16 @@ class TestarMonitor(unittest.TestCase):
     def test_configurar_limites(self):
         with (
             patch(
-                "monitor.escolher_limite",
-                return_value=80
-            ) as mock_escolher,
+                "monitor.carregar_configuracoes",
+                return_value={
+                    "limites": {
+                        "cpu": 80,
+                        "memoria": 80,
+                        "disco": 80
+                    },
+                    "intervalo": 1
+                }
+            ) as mock_configuracoes,
             patch(
                 "monitor.coletar_cpu",
                 side_effect=StopIteration
@@ -51,20 +64,24 @@ class TestarMonitor(unittest.TestCase):
             with self.assertRaises(StopIteration):
                 monitor.main()
 
-        mock_escolher.assert_has_calls([
-            call("CPU"),
-            call("memória"),
-            call("disco")
-        ])
-
-        self.assertEqual(mock_escolher.call_count, 3)
+        mock_configuracoes.assert_called_once()
 
     def test_coletar_recursos(self):
         memoria_simulada = criar_recurso_simulado(50.0)
         disco_simulado = criar_recurso_simulado(60.0)
 
         with (
-            patch("monitor.escolher_limite", return_value=80),
+            patch(
+                "monitor.carregar_configuracoes",
+                return_value={
+                    "limites": {
+                        "cpu": 80,
+                        "memoria": 80,
+                        "disco": 80
+                    },
+                    "intervalo": 1
+                }
+            ),
             patch("monitor.coletar_cpu", return_value=30.0) as mock_cpu,
             patch("monitor.coletar_memoria", return_value=memoria_simulada) as mock_memoria,
             patch("monitor.coletar_disco", return_value=disco_simulado) as mock_disco,
@@ -87,8 +104,18 @@ class TestarMonitor(unittest.TestCase):
         disco_simulado = criar_recurso_simulado(60.0)
 
         with (
-            patch("monitor.escolher_limite", return_value=80),
-            patch("monitor.coletar_cpu", return_value=90.0),
+            patch(
+                "monitor.carregar_configuracoes",
+                return_value={
+                    "limites": {
+                        "cpu": 80,
+                        "memoria": 80,
+                        "disco": 80
+                    },
+                    "intervalo": 1
+                }
+            ),
+                        patch("monitor.coletar_cpu", return_value=90.0),
             patch("monitor.coletar_memoria", return_value=memoria_simulada),
             patch("monitor.coletar_disco", return_value=disco_simulado),
             patch("monitor.limpar_tela"),
@@ -112,7 +139,17 @@ class TestarMonitor(unittest.TestCase):
         disco_simulado = criar_recurso_simulado(60.0)
 
         with (
-            patch("monitor.escolher_limite", return_value=80),
+            patch(
+                "monitor.carregar_configuracoes",
+                return_value={
+                    "limites": {
+                        "cpu": 80,
+                        "memoria": 80,
+                        "disco": 80
+                    },
+                    "intervalo": 1
+                }
+            ),
             patch("monitor.coletar_cpu", side_effect=[90.0, 30.0]),
             patch("monitor.coletar_memoria", return_value=memoria_simulada),
             patch("monitor.coletar_disco", return_value=disco_simulado),
@@ -140,7 +177,17 @@ class TestarMonitor(unittest.TestCase):
         disco_simulado = criar_recurso_simulado(60.0)
 
         with (
-            patch("monitor.escolher_limite", return_value=80),
+            patch(
+                "monitor.carregar_configuracoes",
+                return_value={
+                    "limites": {
+                        "cpu": 80,
+                        "memoria": 80,
+                        "disco": 80
+                    },
+                    "intervalo": 1
+                }
+            ),
             patch("monitor.coletar_cpu", side_effect=[90.0, 95.0]),
             patch("monitor.coletar_memoria", return_value=memoria_simulada),
             patch("monitor.coletar_disco", return_value=disco_simulado),
@@ -171,7 +218,17 @@ class TestarMonitor(unittest.TestCase):
         ]
 
         with (
-            patch("monitor.escolher_limite", return_value=80),
+            patch(
+                "monitor.carregar_configuracoes",
+                return_value={
+                    "limites": {
+                        "cpu": 80,
+                        "memoria": 80,
+                        "disco": 80
+                    },
+                    "intervalo": 1
+                }
+            ),
             patch("monitor.coletar_cpu", return_value=30.0),
             patch("monitor.coletar_memoria", side_effect=memorias_simuladas),
             patch("monitor.coletar_disco", side_effect=discos_simulados),
@@ -204,7 +261,17 @@ class TestarMonitor(unittest.TestCase):
         ]
 
         with (
-            patch("monitor.escolher_limite", return_value=80),
+patch(
+    "monitor.carregar_configuracoes",
+    return_value={
+        "limites": {
+            "cpu": 80,
+            "memoria": 80,
+            "disco": 80
+        },
+        "intervalo": 1
+    }
+),
             patch("monitor.coletar_cpu", return_value=30.0),
             patch("monitor.coletar_memoria", side_effect=memorias_simuladas),
             patch("monitor.coletar_disco", side_effect=discos_simulados),
@@ -260,7 +327,8 @@ class TestarMonitor(unittest.TestCase):
                 80,
                 80,
                 estados_alerta,
-                estados_proximidade
+                estados_proximidade,
+                1
             )
 
         mock_cpu.assert_called_once()
@@ -301,7 +369,8 @@ class TestarMonitor(unittest.TestCase):
                 80,
                 80,
                 estados_alerta,
-                estados_proximidade
+                estados_proximidade,
+                1
             )
 
         mock_cpu.assert_called_once()
@@ -348,7 +417,8 @@ class TestarMonitor(unittest.TestCase):
                 80,
                 80,
                 estados_alerta,
-                estados_proximidade
+                estados_proximidade,
+                1
             )
 
             monitor.executar_ciclo(
@@ -356,7 +426,8 @@ class TestarMonitor(unittest.TestCase):
                 80,
                 80,
                 estados_alerta,
-                estados_proximidade
+                estados_proximidade,
+                1
             )
 
         mock_cpu.assert_has_calls([
@@ -413,7 +484,8 @@ class TestarMonitor(unittest.TestCase):
                 80,
                 80,
                 estados_alerta,
-                estados_proximidade
+                estados_proximidade,
+                1
             )
 
         mock_cpu.assert_called_once()
@@ -466,7 +538,8 @@ class TestarMonitor(unittest.TestCase):
                 80,
                 80,
                 estados_alerta,
-                estados_proximidade
+                estados_proximidade,
+                1
             )
 
             monitor.executar_ciclo(
@@ -474,7 +547,8 @@ class TestarMonitor(unittest.TestCase):
                 80,
                 80,
                 estados_alerta,
-                estados_proximidade
+                estados_proximidade,
+                1
             )
 
         mock_cpu.assert_has_calls([
@@ -531,7 +605,8 @@ class TestarMonitor(unittest.TestCase):
                 80,
                 80,
                 estados_alerta,
-                estados_proximidade
+                estados_proximidade,
+                1
             )
 
         mock_cpu.assert_called_once()
@@ -588,7 +663,8 @@ class TestarMonitor(unittest.TestCase):
                 80,
                 80,
                 estados_alerta,
-                estados_proximidade
+                estados_proximidade,
+                1
             )
 
             monitor.executar_ciclo(
@@ -596,7 +672,8 @@ class TestarMonitor(unittest.TestCase):
                 80,
                 80,
                 estados_alerta,
-                estados_proximidade
+                estados_proximidade,
+                1
             )
 
         mock_cpu.assert_has_calls([

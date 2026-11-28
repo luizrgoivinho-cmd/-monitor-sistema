@@ -54,7 +54,8 @@ class TestarIntegracao(unittest.TestCase):
                 limite_memoria=80,
                 limite_disco=80,
                 estados_alerta=estados_alerta,
-                estados_proximidade=estados_proximidade
+                estados_proximidade=estados_proximidade,
+                intervalo=1
             )
 
         mock_cpu.assert_called_once_with(interval=1)
@@ -88,7 +89,8 @@ class TestarIntegracao(unittest.TestCase):
                 limite_memoria=80,
                 limite_disco=80,
                 estados_alerta=estados_alerta,
-                estados_proximidade=estados_proximidade
+                estados_proximidade=estados_proximidade,
+                intervalo=1
             )
 
         mock_registrar.assert_not_called()
@@ -113,7 +115,8 @@ class TestarIntegracao(unittest.TestCase):
                 limite_memoria=80,
                 limite_disco=80,
                 estados_alerta=estados_alerta,
-                estados_proximidade=estados_proximidade
+                estados_proximidade=estados_proximidade,
+                intervalo=1
             )
 
         mock_registrar.assert_called_once()
@@ -143,7 +146,8 @@ class TestarIntegracao(unittest.TestCase):
                 limite_memoria=80,
                 limite_disco=80,
                 estados_alerta=estados_alerta,
-                estados_proximidade=estados_proximidade
+                estados_proximidade=estados_proximidade,
+                intervalo=1
             )
 
         mock_registrar.assert_called_once()
@@ -173,7 +177,8 @@ class TestarIntegracao(unittest.TestCase):
                 limite_memoria=80,
                 limite_disco=80,
                 estados_alerta=estados_alerta,
-                estados_proximidade=estados_proximidade
+                estados_proximidade=estados_proximidade,
+                intervalo=1
             )
 
         mock_registrar.assert_called_once()
@@ -213,7 +218,8 @@ class TestarIntegracao(unittest.TestCase):
                 limite_memoria=80,
                 limite_disco=80,
                 estados_alerta=estados_alerta,
-                estados_proximidade=estados_proximidade
+                estados_proximidade=estados_proximidade,
+                intervalo=1
             )
 
             executar_ciclo(
@@ -221,7 +227,8 @@ class TestarIntegracao(unittest.TestCase):
                 limite_memoria=80,
                 limite_disco=80,
                 estados_alerta=estados_alerta,
-                estados_proximidade=estados_proximidade
+                estados_proximidade=estados_proximidade,
+                intervalo=1
             )
 
         mock_cpu.assert_has_calls([
@@ -276,7 +283,8 @@ class TestarIntegracao(unittest.TestCase):
                     limite_memoria=80,
                     limite_disco=80,
                     estados_alerta=estados_alerta,
-                    estados_proximidade=estados_proximidade
+                    estados_proximidade=estados_proximidade,
+                    intervalo=1
                 )
 
         self.assertEqual(mock_registrar.call_count, 3)
@@ -326,7 +334,8 @@ class TestarIntegracao(unittest.TestCase):
                     limite_memoria=80,
                     limite_disco=80,
                     estados_alerta=estados_alerta,
-                    estados_proximidade=estados_proximidade
+                    estados_proximidade=estados_proximidade,
+                    intervalo=1
                 )
 
         self.assertEqual(mock_registrar.call_count, 3)
@@ -373,7 +382,8 @@ class TestarIntegracao(unittest.TestCase):
                     limite_memoria=80,
                     limite_disco=80,
                     estados_alerta=estados_alerta,
-                    estados_proximidade=estados_proximidade
+                    estados_proximidade=estados_proximidade,
+                    intervalo=1
                 )
 
         self.assertEqual(mock_registrar.call_count, 3)

@@ -1,0 +1,143 @@
+import unittest
+from unittest.mock import patch, mock_open
+import json
+
+from configuracao import (
+    validar_limite,
+    carregar_configuracoes
+)
+
+class TestarConfiguracao(unittest.TestCase):
+
+    def test_validar_limite_valido(self):
+        self.assertIsNone(validar_limite(80, "CPU"))
+        self.assertIsNone(validar_limite(0, "CPU"))
+        self.assertIsNone(validar_limite(100, "CPU"))
+
+    def test_validar_limite_nao_numerico(self):
+        with self.assertRaises(ValueError):
+            validar_limite("80", "CPU")
+
+        with self.assertRaises(ValueError):
+            validar_limite(True, "CPU")
+
+    def test_validar_limite_fora_da_faixa(self):
+        with self.assertRaises(ValueError):
+            validar_limite(-1, "CPU")
+
+        with self.assertRaises(ValueError):
+            validar_limite(101, "CPU")
+
+    def test_carregar_configuracoes_validas(self):
+        dados = """
+        {
+            "limites": {
+                "cpu": 80,
+                "memoria": 80,
+                "disco": 80
+            },
+            "intervalo": 1
+        }
+        """
+
+        with patch("builtins.open", mock_open(read_data=dados)):
+            configuracoes = carregar_configuracoes()
+
+        self.assertEqual(configuracoes["limites"]["cpu"], 80)
+        self.assertEqual(configuracoes["limites"]["memoria"], 80)
+        self.assertEqual(configuracoes["limites"]["disco"], 80)
+        self.assertEqual(configuracoes["intervalo"], 1)
+
+    def test_intervalo_nao_numerico(self):
+        dados = """
+        {
+            "limites": {
+                "cpu": 80,
+                "memoria": 80,
+                "disco": 80
+            },
+            "intervalo": "dois"
+        }
+        """
+
+        with patch("builtins.open", mock_open(read_data=dados)):
+            with self.assertRaises(ValueError):
+                carregar_configuracoes()
+
+    def test_intervalo_menor_ou_igual_zero(self):
+        for intervalo in [0, -1]:
+            dados = f"""
+            {{
+                "limites": {{
+                    "cpu": 80,
+                    "memoria": 80,
+                    "disco": 80
+                }},
+                "intervalo": {intervalo}
+            }}
+            """
+
+            with patch("builtins.open", mock_open(read_data=dados)):
+                with self.assertRaises(ValueError):
+                    carregar_configuracoes()
+
+    def test_carregar_limites_invalidos(self):
+        for recurso, valor in [
+            ("cpu", 150),
+            ("memoria", -10),
+            ("disco", "alto"),
+            ("cpu", True)
+        ]:
+            dados = {
+                "limites": {
+                    "cpu": 80,
+                    "memoria": 80,
+                    "disco": 80
+                },
+                "intervalo": 1
+            }
+
+            dados["limites"][recurso] = valor
+
+            with patch(
+                "builtins.open",
+                mock_open(read_data=json.dumps(dados))
+            ):
+                with self.assertRaises(ValueError):
+                    carregar_configuracoes()
+
+    def test_campos_ausentes(self):
+        configuracoes = {
+            "limites": {
+                "cpu": 80,
+                "memoria": 80,
+                "disco": 80
+            },
+            "intervalo": 1
+        }
+
+        casos = [
+            ("limites", None),
+            ("cpu", "limites"),
+            ("memoria", "limites"),
+            ("disco", "limites"),
+            ("intervalo", None)
+        ]
+
+        for campo, grupo in casos:
+            dados = {
+                "limites": configuracoes["limites"].copy(),
+                "intervalo": configuracoes["intervalo"]
+            }
+
+            if grupo:
+                del dados[grupo][campo]
+            else:
+                del dados[campo]
+
+            with patch(
+                "builtins.open",
+                mock_open(read_data=json.dumps(dados))
+            ):
+                with self.assertRaises(KeyError):
+                    carregar_configuracoes()

@@ -1,0 +1,8 @@
+{
+    "limites": {
+        "cpu": 80,
+        "memoria": 80,
+        "disco": 80
+    },
+    "intervalo": 1
+}

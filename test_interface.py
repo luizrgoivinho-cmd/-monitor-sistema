@@ -64,7 +64,7 @@ class TestarInterface(unittest.TestCase):
 
     def test_exibir_rodape(self):
         with patch("builtins.print") as mock_print:
-            exibir_rodape()
+            exibir_rodape(1)
 
             chamadas = [
                 call.args[0] for call in mock_print.call_args_list
@@ -72,7 +72,7 @@ class TestarInterface(unittest.TestCase):
 
             self.assertEqual(chamadas, [
                 "=" * 35,
-                "\nAtualizando a cada 2 segundos...",
+                "\nAtualizando a cada 1 segundos...",
                 "=" * 35
             ])
 

@@ -25,7 +25,7 @@ def exibir_status(alertas):
         print("\nStatus: Sistema normal.")
 
 
-def exibir_rodape():
+def exibir_rodape(intervalo):
     print("=" * 35)
-    print("\nAtualizando a cada 2 segundos...")
+    print(f"\nAtualizando a cada {intervalo} segundos...")
     print("=" * 35)
