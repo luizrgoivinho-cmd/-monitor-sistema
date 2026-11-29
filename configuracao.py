@@ -11,8 +11,9 @@ def validar_limite(valor, recurso):
         )
         
 def carregar_configuracoes():
-    with open("config.json", "r") as arquivo:
-        configuracoes = json.load(arquivo)
+    try:
+        with open("config.json", "r") as arquivo:
+            configuracoes = json.load(arquivo)
 
         limite_cpu = configuracoes["limites"]["cpu"]
         validar_limite(limite_cpu, "CPU")
@@ -30,5 +31,20 @@ def carregar_configuracoes():
 
         if intervalo <= 0:
             raise ValueError("O intervalo deve ser maior que zero.")
+
+    except FileNotFoundError:
+        raise FileNotFoundError(
+            "Arquivo config.json não encontrado."
+        )
+
+    except json.JSONDecodeError:
+        raise ValueError(
+            "O arquivo config.json contém um JSON inválido."
+        )
+
+    except KeyError as erro:
+        raise ValueError(
+            f"Configuração obrigatória ausente: {erro.args[0]}."
+        )
 
     return configuracoes

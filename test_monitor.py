@@ -702,6 +702,37 @@ patch(
 
         self.assertEqual(mock_registrar.call_count, 2)
 
+    def test_arquivo_configuracao_inexistente(self):
+        with (
+            patch(
+                "monitor.carregar_configuracoes",
+                side_effect=FileNotFoundError(
+                    "Arquivo config.json não encontrado."
+                )
+            ),
+            patch("builtins.print") as mock_print
+        ):
+            monitor.main()
+
+        mock_print.assert_called_once_with(
+            "Erro na configuração: Arquivo config.json não encontrado."
+        )
+
+    def test_json_configuracao_invalido(self):
+        with (
+            patch(
+                "monitor.carregar_configuracoes",
+                side_effect=ValueError(
+                    "O arquivo config.json contém um JSON inválido."
+                )
+            ),
+            patch("builtins.print") as mock_print
+        ):
+            monitor.main()
+
+        mock_print.assert_called_once_with(
+            "Erro na configuração: O arquivo config.json contém um JSON inválido."
+        )
 
 if __name__ == "__main__":
     unittest.main()

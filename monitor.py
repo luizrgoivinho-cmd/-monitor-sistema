@@ -148,7 +148,12 @@ def executar_ciclo(
     exibir_rodape(intervalo)
 
 def main():
-    configuracoes = carregar_configuracoes()
+    try:
+        configuracoes = carregar_configuracoes()
+
+    except (FileNotFoundError, ValueError) as erro:
+        print(f"Erro na configuração: {erro}")
+        return
 
     limite_cpu = configuracoes["limites"]["cpu"]
     limite_memoria = configuracoes["limites"]["memoria"]

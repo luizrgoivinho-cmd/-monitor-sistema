@@ -139,5 +139,38 @@ class TestarConfiguracao(unittest.TestCase):
                 "builtins.open",
                 mock_open(read_data=json.dumps(dados))
             ):
-                with self.assertRaises(KeyError):
+                with self.assertRaisesRegex(
+                    ValueError,
+                    f"Configuração obrigatória ausente: {campo}."
+                ):
                     carregar_configuracoes()
+
+    def test_arquivo_configuracao_inexistente(self):
+        with patch(
+            "builtins.open",
+            side_effect=FileNotFoundError
+        ):
+            with self.assertRaisesRegex(
+                FileNotFoundError,
+                "Arquivo config.json não encontrado."
+            ):
+                carregar_configuracoes()
+
+    def test_json_invalido(self):
+        dados = """
+        {
+            "limites": {
+                "cpu": 80,
+                "memoria": 80,
+                "disco": 80
+            },
+            "intervalo": 1,
+        }
+        """
+
+        with patch("builtins.open", mock_open(read_data=dados)):
+            with self.assertRaisesRegex(
+                ValueError,
+                "O arquivo config.json contém um JSON inválido."
+            ):
+                carregar_configuracoes()
