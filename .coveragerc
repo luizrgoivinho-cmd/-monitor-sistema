@@ -6,3 +6,4 @@ source =
     interface
     monitor
     configuracao
+    logs

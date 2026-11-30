@@ -1,6 +1,6 @@
 import unittest
 from funcoes import obter_limite
-from unittest.mock import patch, mock_open
+from unittest.mock import patch
 from funcoes import escolher_limite
 from funcoes import verificar_cpu
 from funcoes import verificar_memoria
@@ -79,23 +79,16 @@ class TestarObterLimite(unittest.TestCase):
         self.assertEqual(resultado, 80)
         self.assertEqual(entrada_simulada.call_count, 2)
 
-    @patch("builtins.print")
-    def test_registrar_alertas(self, print_simulado):
-        arquivo_simulado = mock_open()
+    def test_registrar_alertas(self):
+        alertas = ["CPU elevada: 90%"]
 
-        with patch("builtins.open", arquivo_simulado):
-            alertas = ["CPU elevada: 90%"]
-
+        with self.assertLogs(level="WARNING") as resultado:
             registrar_alertas(alertas)
 
-        arquivo_simulado.assert_called_once_with("alerta.log", "a")
-
-        arquivo_simulado().write.assert_called_once()
-
-        mensagem_gravada = arquivo_simulado().write.call_args[0][0]
-
-        self.assertIn("CPU elevada: 90%", mensagem_gravada)
-        print_simulado.assert_called_once()
+        self.assertEqual(
+            resultado.output,
+            ["WARNING:root:CPU elevada: 90%"]
+        )
 
     def test_cpu_elevada(self):
         resultado = verificar_cpu(90, 80)

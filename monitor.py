@@ -1,5 +1,9 @@
 import time
 
+from logs import (
+    configurar_logging
+)
+
 from configuracao import (
     carregar_configuracoes
 )
@@ -148,6 +152,8 @@ def executar_ciclo(
     exibir_rodape(intervalo)
 
 def main():
+    configurar_logging()
+
     try:
         configuracoes = carregar_configuracoes()
 

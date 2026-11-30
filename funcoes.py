@@ -1,4 +1,4 @@
-from datetime import datetime
+import logging
 
 
 def obter_limite(recurso):
@@ -56,12 +56,8 @@ def verificar_disco(disco, limite=80):
 
 
 def registrar_alertas(alertas):
-    with open("alerta.log", "a") as arquivo:
-        for alerta in alertas:
-            horario = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-            mensagem = f"{horario} - {alerta}"
-            print(mensagem)
-            arquivo.write(mensagem + "\n")
+    for alerta in alertas:
+        logging.warning(alerta)
 
 def controlar_alerta(estado_atual, alerta, normalizacao):
     novos_alertas = []
