@@ -5,3 +5,4 @@ __pycache__/
 *.sql
 .coverage
 htmlcov/
+alerta.log.*
