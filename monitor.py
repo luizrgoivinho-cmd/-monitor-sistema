@@ -1,5 +1,9 @@
 import time
 
+from historico import (
+    registrar_historico
+)
+
 from logs import (
     configurar_logging
 )
@@ -44,6 +48,8 @@ def executar_ciclo(
     cpu = coletar_cpu()
     memoria = coletar_memoria()
     disco = coletar_disco().percent
+
+    registrar_historico(cpu, memoria.percent, disco)
 
     limpar_tela()
     exibir_cabecalho()
