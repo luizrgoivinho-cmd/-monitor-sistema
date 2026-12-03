@@ -25,3 +25,12 @@ def registrar_historico(cpu, memoria, disco):
             memoria,
             disco
         ])
+
+def ler_historico():
+    try:
+        with open("historico.csv", newline="") as arquivo:
+            leitor = csv.DictReader(arquivo)
+            return list(leitor)
+
+    except FileNotFoundError:
+        return []

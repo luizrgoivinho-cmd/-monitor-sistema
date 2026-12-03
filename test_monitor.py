@@ -33,6 +33,7 @@ class TestarMonitor(unittest.TestCase):
                     "intervalo": 1
                 }
             ) as mock_configuracoes,
+            patch("builtins.input", return_value="1"),
             patch("coleta.coletar_cpu", side_effect=StopIteration) as mock_cpu
         ):
             with self.assertRaises(StopIteration):
@@ -56,6 +57,7 @@ class TestarMonitor(unittest.TestCase):
                     "intervalo": 1
                 }
             ) as mock_configuracoes,
+            patch("builtins.input", return_value="1"),
             patch(
                 "monitor.coletar_cpu",
                 side_effect=StopIteration
@@ -90,6 +92,7 @@ class TestarMonitor(unittest.TestCase):
             patch("monitor.exibir_recursos"),
             patch("monitor.exibir_status"),
             patch("monitor.exibir_rodape"),
+            patch("builtins.input", return_value="1"),
             patch("monitor.time.sleep", side_effect=StopIteration)
         ):
             with self.assertRaises(StopIteration):
@@ -124,6 +127,7 @@ class TestarMonitor(unittest.TestCase):
             patch("monitor.exibir_status"),
             patch("monitor.exibir_rodape"),
             patch("monitor.registrar_alertas") as mock_registrar,
+            patch("builtins.input", return_value="1"),
             patch("monitor.time.sleep", side_effect=StopIteration)
         ):
             with self.assertRaises(StopIteration):
@@ -159,6 +163,7 @@ class TestarMonitor(unittest.TestCase):
             patch("monitor.exibir_status"),
             patch("monitor.exibir_rodape"),
             patch("monitor.registrar_alertas") as mock_registrar,
+            patch("builtins.input", return_value="1"),
             patch("monitor.time.sleep", side_effect=[None, StopIteration])
         ):
             with self.assertRaises(StopIteration):
@@ -197,6 +202,7 @@ class TestarMonitor(unittest.TestCase):
             patch("monitor.exibir_status"),
             patch("monitor.exibir_rodape"),
             patch("monitor.registrar_alertas") as mock_registrar,
+            patch("builtins.input", return_value="1"),
             patch("monitor.time.sleep", side_effect=[None, StopIteration])
         ):
             with self.assertRaises(StopIteration):
@@ -238,6 +244,7 @@ class TestarMonitor(unittest.TestCase):
             patch("monitor.exibir_status"),
             patch("monitor.exibir_rodape"),
             patch("monitor.registrar_alertas") as mock_registrar,
+            patch("builtins.input", return_value="1"),
             patch("monitor.time.sleep", side_effect=[None, StopIteration])
         ):
             with self.assertRaises(StopIteration):
@@ -281,6 +288,7 @@ patch(
             patch("monitor.exibir_status"),
             patch("monitor.exibir_rodape"),
             patch("monitor.registrar_alertas") as mock_registrar,
+            patch("builtins.input", return_value="1"),
             patch("monitor.time.sleep", side_effect=[None, StopIteration])
         ):
             with self.assertRaises(StopIteration):
@@ -710,6 +718,7 @@ patch(
                     "Arquivo config.json não encontrado."
                 )
             ),
+            patch("builtins.input", return_value="1"),
             patch("builtins.print") as mock_print
         ):
             monitor.main()
@@ -726,6 +735,7 @@ patch(
                     "O arquivo config.json contém um JSON inválido."
                 )
             ),
+            patch("builtins.input", return_value="1"),
             patch("builtins.print") as mock_print
         ):
             monitor.main()
@@ -733,6 +743,112 @@ patch(
         mock_print.assert_called_once_with(
             "Erro na configuração: O arquivo config.json contém um JSON inválido."
         )
+
+    @patch("monitor.time.sleep", side_effect=KeyboardInterrupt)
+    @patch("monitor.executar_ciclo")
+    def test_monitorar_encerrar_com_keyboard_interrupt(
+        self, mock_ciclo, mock_sleep
+    ):
+        monitor.monitorar(
+            80,
+            80,
+            80,
+            {"cpu": False, "memoria": False, "disco": False},
+            {"cpu": False, "memoria": False, "disco": False},
+            1
+        )
+
+        mock_ciclo.assert_called_once()
+        mock_sleep.assert_called_once_with(1)
+
+    @patch("monitor.input")
+    @patch("monitor.exibir_historico")
+    @patch("monitor.limpar_tela")
+    @patch("monitor.ler_historico")
+    def test_consultar_historico(
+        self, mock_ler, mock_limpar, mock_exibir, mock_input
+    ):
+        registros = [{"Data": "2026-12-03"}]
+        mock_ler.return_value = registros
+
+        monitor.consultar_historico()
+
+        mock_ler.assert_called_once()
+        mock_limpar.assert_called_once()
+        mock_exibir.assert_called_once_with(registros)
+        mock_input.assert_called_once_with(
+            "\nPressione Enter para voltar ao menu..."
+        )
+
+    @patch("monitor.input", return_value="3")
+    @patch("monitor.exibir_menu")
+    @patch("monitor.exibir_cabecalho")
+    @patch("monitor.limpar_tela")
+    @patch("monitor.carregar_configuracoes")
+    @patch("monitor.configurar_logging")
+    def test_main_encerrar_programa(
+        self, mock_logging, mock_config, mock_limpar,
+        mock_cabecalho, mock_menu, mock_input
+    ):
+        mock_config.return_value = {
+            "limites": {
+                "cpu": 80,
+                "memoria": 80,
+                "disco": 80
+            },
+            "intervalo": 1
+        }
+
+        monitor.main()
+
+        mock_input.assert_called_once_with("\nEscolha uma opção: ")
+
+    @patch("monitor.input", side_effect=["9", "", "3"])
+    @patch("monitor.exibir_menu")
+    @patch("monitor.exibir_cabecalho")
+    @patch("monitor.limpar_tela")
+    @patch("monitor.carregar_configuracoes")
+    @patch("monitor.configurar_logging")
+    def test_main_opcao_invalida(
+        self, mock_logging, mock_config, mock_limpar,
+        mock_cabecalho, mock_menu, mock_input
+    ):
+        mock_config.return_value = {
+            "limites": {
+                "cpu": 80,
+                "memoria": 80,
+                "disco": 80
+            },
+            "intervalo": 1
+        }
+
+        monitor.main()
+
+        self.assertEqual(mock_input.call_count, 3)
+
+    @patch("monitor.input", side_effect=["2", "3"])
+    @patch("monitor.consultar_historico")
+    @patch("monitor.exibir_menu")
+    @patch("monitor.exibir_cabecalho")
+    @patch("monitor.limpar_tela")
+    @patch("monitor.carregar_configuracoes")
+    @patch("monitor.configurar_logging")
+    def test_main_consultar_historico(
+        self, mock_logging, mock_config, mock_limpar,
+        mock_cabecalho, mock_menu, mock_consultar, mock_input
+    ):
+        mock_config.return_value = {
+            "limites": {
+                "cpu": 80,
+                "memoria": 80,
+                "disco": 80
+            },
+            "intervalo": 1
+        }
+
+        monitor.main()
+
+        mock_consultar.assert_called_once()
 
 if __name__ == "__main__":
     unittest.main()

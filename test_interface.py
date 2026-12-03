@@ -6,7 +6,9 @@ from interface import (
     exibir_cabecalho,
     exibir_recursos,
     exibir_status,
-    exibir_rodape
+    exibir_rodape,
+    exibir_historico,
+    exibir_menu
 )
 
 class TestarInterface(unittest.TestCase):
@@ -74,6 +76,77 @@ class TestarInterface(unittest.TestCase):
                 "=" * 35,
                 "\nAtualizando a cada 1 segundos...",
                 "=" * 35
+            ])
+
+    def test_exibir_historico_vazio(self):
+        with patch("builtins.print") as mock_print:
+            exibir_historico([])
+
+            chamadas = [
+                call.args[0] for call in mock_print.call_args_list
+            ]
+
+            self.assertEqual(chamadas, [
+                "\n========== HISTÓRICO ==========",
+                "Nenhum registro encontrado."
+            ])
+
+    def test_exibir_historico_com_registros(self):
+        registros = [
+            {
+                "Data": "2026-12-03",
+                "Horário": "05:30:00",
+                "CPU": "30.0",
+                "Memória": "65.0",
+                "Disco": "30.0"
+            }
+        ]
+
+        with patch("builtins.print") as mock_print:
+            exibir_historico(registros)
+
+            chamadas = [
+                call.args[0] for call in mock_print.call_args_list
+            ]
+
+            self.assertEqual(chamadas, [
+                "\n========== HISTÓRICO ==========",
+                (
+                    "Data: 2026-12-03 | Horário: 05:30:00 | "
+                    "CPU: 30.0% | Memória: 65.0% | Disco: 30.0%"
+                )
+            ])
+
+    def test_exibir_apenas_ultimos_dez_registros(self):
+        registros = [
+            {
+                "Data": "2026-12-03",
+                "Horário": f"05:{min(i, 59):02d}:00",
+                "CPU": str(i),
+                "Memória": "65.0",
+                "Disco": "30.0"
+            }
+            for i in range(15)
+        ]
+
+        with patch("builtins.print") as mock_print:
+            exibir_historico(registros)
+
+            self.assertEqual(mock_print.call_count, 11)
+
+    def test_exibir_menu(self):
+        with patch("builtins.print") as mock_print:
+            exibir_menu()
+
+            chamadas = [
+                call.args[0] for call in mock_print.call_args_list
+            ]
+
+            self.assertEqual(chamadas, [
+                "\n========== MENU ==========",
+                "1 - Monitorar sistema",
+                "2 - Consultar histórico",
+                "3 - Sair"
             ])
 
 if __name__ == "__main__":

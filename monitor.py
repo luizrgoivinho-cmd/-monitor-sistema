@@ -1,7 +1,8 @@
 import time
 
 from historico import (
-    registrar_historico
+    registrar_historico,
+    ler_historico
 )
 
 from logs import (
@@ -33,7 +34,9 @@ from interface import (
     exibir_cabecalho,
     exibir_recursos,
     exibir_status,
-    exibir_rodape
+    exibir_rodape,
+    exibir_historico,
+    exibir_menu
 )
 
 def executar_ciclo(
@@ -157,6 +160,37 @@ def executar_ciclo(
 
     exibir_rodape(intervalo)
 
+def consultar_historico():
+    registros = ler_historico()
+    limpar_tela()
+    exibir_historico(registros)
+    input("\nPressione Enter para voltar ao menu...")
+
+def monitorar(
+    limite_cpu,
+    limite_memoria,
+    limite_disco,
+    estados_alerta,
+    estados_proximidade,
+    intervalo
+):
+    while True:
+        try:
+            executar_ciclo(
+                limite_cpu,
+                limite_memoria,
+                limite_disco,
+                estados_alerta,
+                estados_proximidade,
+                intervalo
+            )
+
+            time.sleep(intervalo)
+
+        except KeyboardInterrupt:
+            print("\nMonitoramento encerrado.")
+            break
+
 def main():
     configurar_logging()
 
@@ -185,16 +219,32 @@ def main():
     }
 
     while True:
-        executar_ciclo(
-            limite_cpu,
-            limite_memoria,
-            limite_disco,
-            estados_alerta,
-            estados_proximidade,
-            intervalo
-        )
+        limpar_tela()
+        exibir_cabecalho()
+        exibir_menu()
 
-        time.sleep(intervalo)
+        opcao = input("\nEscolha uma opção: ")
+
+        if opcao == "1":
+            monitorar(
+                limite_cpu,
+                limite_memoria,
+                limite_disco,
+                estados_alerta,
+                estados_proximidade,
+                intervalo
+            )
+
+        elif opcao == "2":
+            consultar_historico()
+
+        elif opcao == "3":
+            print("\nEncerrando o programa...")
+            break
+
+        else:
+            print("\nOpção inválida!")
+            input("Pressione Enter para continuar...")
 
 if __name__ == "__main__":
     main()
