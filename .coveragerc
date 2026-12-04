@@ -1,10 +1,11 @@
 [run]
 branch = True
 source =
+    analise
     coleta
-    funcoes
-    interface
-    monitor
     configuracao
-    logs
+    funcoes
     historico
+    interface
+    logs
+    monitor

@@ -780,7 +780,7 @@ patch(
             "\nPressione Enter para voltar ao menu..."
         )
 
-    @patch("monitor.input", return_value="3")
+    @patch("monitor.input", return_value="4")
     @patch("monitor.exibir_menu")
     @patch("monitor.exibir_cabecalho")
     @patch("monitor.limpar_tela")
@@ -803,7 +803,7 @@ patch(
 
         mock_input.assert_called_once_with("\nEscolha uma opção: ")
 
-    @patch("monitor.input", side_effect=["9", "", "3"])
+    @patch("monitor.input", side_effect=["9", "", "4"])
     @patch("monitor.exibir_menu")
     @patch("monitor.exibir_cabecalho")
     @patch("monitor.limpar_tela")
@@ -826,7 +826,7 @@ patch(
 
         self.assertEqual(mock_input.call_count, 3)
 
-    @patch("monitor.input", side_effect=["2", "3"])
+    @patch("monitor.input", side_effect=["2", "4"])
     @patch("monitor.consultar_historico")
     @patch("monitor.exibir_menu")
     @patch("monitor.exibir_cabecalho")
@@ -834,6 +834,56 @@ patch(
     @patch("monitor.carregar_configuracoes")
     @patch("monitor.configurar_logging")
     def test_main_consultar_historico(
+        self, mock_logging, mock_config, mock_limpar,
+        mock_cabecalho, mock_menu, mock_consultar, mock_input
+    ):
+        mock_config.return_value = {
+            "limites": {
+                "cpu": 80,
+                "memoria": 80,
+                "disco": 80
+            },
+            "intervalo": 1
+        }
+
+        monitor.main()
+
+        mock_consultar.assert_called_once()
+
+    @patch("monitor.input")
+    @patch("monitor.exibir_analise")
+    @patch("monitor.limpar_tela")
+    @patch("monitor.ler_historico")
+    def test_consultar_analise(
+        self, mock_ler, mock_limpar, mock_exibir, mock_input
+    ):
+        registros = [
+    {
+        "Data": "2026-12-03",
+        "CPU": "30.0",
+        "Memória": "50.0",
+        "Disco": "60.0"
+    }
+]
+        mock_ler.return_value = registros
+
+        monitor.consultar_analise()
+
+        mock_ler.assert_called_once()
+        mock_limpar.assert_called_once()
+        mock_exibir.assert_called_once()
+        mock_input.assert_called_once_with(
+            "\nPressione Enter para voltar ao menu..."
+        )
+
+    @patch("monitor.input", side_effect=["3", "4"])
+    @patch("monitor.consultar_analise")
+    @patch("monitor.exibir_menu")
+    @patch("monitor.exibir_cabecalho")
+    @patch("monitor.limpar_tela")
+    @patch("monitor.carregar_configuracoes")
+    @patch("monitor.configurar_logging")
+    def test_main_consultar_analise(
         self, mock_logging, mock_config, mock_limpar,
         mock_cabecalho, mock_menu, mock_consultar, mock_input
     ):

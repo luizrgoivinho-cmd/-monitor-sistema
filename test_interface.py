@@ -8,7 +8,8 @@ from interface import (
     exibir_status,
     exibir_rodape,
     exibir_historico,
-    exibir_menu
+    exibir_menu,
+    exibir_analise
 )
 
 class TestarInterface(unittest.TestCase):
@@ -138,16 +139,42 @@ class TestarInterface(unittest.TestCase):
         with patch("builtins.print") as mock_print:
             exibir_menu()
 
-            chamadas = [
-                call.args[0] for call in mock_print.call_args_list
-            ]
+        chamadas = [
+            chamada.args[0]
+            for chamada in mock_print.call_args_list
+        ]
 
-            self.assertEqual(chamadas, [
-                "\n========== MENU ==========",
-                "1 - Monitorar sistema",
-                "2 - Consultar histórico",
-                "3 - Sair"
-            ])
+        self.assertEqual(chamadas, [
+            "\n========== MENU ==========",
+            "1 - Monitorar sistema",
+            "2 - Consultar histórico",
+            "3 - Consultar análise",
+            "4 - Sair"
+        ])
+
+    def test_exibir_analise(self):
+        registros = [
+            {"CPU": "30.0"},
+            {"CPU": "60.0"}
+        ]
+
+        with patch("builtins.print") as mock_print:
+            exibir_analise(
+                registros,
+                45.0, 60.0,
+                50.0, 70.0,
+                30.0, 40.0
+            )
+
+        self.assertTrue(mock_print.called)
+
+    def test_exibir_analise_historico_vazio(self):
+        with patch("builtins.print") as mock_print:
+            exibir_analise([], 0, 0, 0, 0, 0, 0)
+
+        mock_print.assert_any_call(
+            "Nenhum registro encontrado para análise."
+        )
 
 if __name__ == "__main__":
     unittest.main()

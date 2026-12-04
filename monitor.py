@@ -1,5 +1,14 @@
 import time
 
+from analise import (
+    calcular_media_cpu,
+    calcular_maximo_cpu,
+    calcular_media_memoria,
+    calcular_maximo_memoria,
+    calcular_media_disco,
+    calcular_maximo_disco
+)
+
 from historico import (
     registrar_historico,
     ler_historico
@@ -36,6 +45,7 @@ from interface import (
     exibir_status,
     exibir_rodape,
     exibir_historico,
+    exibir_analise,
     exibir_menu
 )
 
@@ -166,6 +176,32 @@ def consultar_historico():
     exibir_historico(registros)
     input("\nPressione Enter para voltar ao menu...")
 
+def consultar_analise():
+    registros = ler_historico()
+
+    media_cpu = calcular_media_cpu(registros)
+    maximo_cpu = calcular_maximo_cpu(registros)
+
+    media_memoria = calcular_media_memoria(registros)
+    maximo_memoria = calcular_maximo_memoria(registros)
+
+    media_disco = calcular_media_disco(registros)
+    maximo_disco = calcular_maximo_disco(registros)
+
+    limpar_tela()
+
+    exibir_analise(
+        registros,
+        media_cpu,
+        maximo_cpu,
+        media_memoria,
+        maximo_memoria,
+        media_disco,
+        maximo_disco
+    )
+
+    input("\nPressione Enter para voltar ao menu...")
+
 def monitorar(
     limite_cpu,
     limite_memoria,
@@ -239,6 +275,9 @@ def main():
             consultar_historico()
 
         elif opcao == "3":
+            consultar_analise()
+
+        elif opcao == "4":
             print("\nEncerrando o programa...")
             break
 
