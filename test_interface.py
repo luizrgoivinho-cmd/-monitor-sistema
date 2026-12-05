@@ -149,7 +149,8 @@ class TestarInterface(unittest.TestCase):
             "1 - Monitorar sistema",
             "2 - Consultar histórico",
             "3 - Consultar análise",
-            "4 - Sair"
+            "4 - Sair",
+            "5 - Gerar gráfico de CPU"
         ])
 
     def test_exibir_analise(self):

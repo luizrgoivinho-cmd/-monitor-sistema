@@ -1,5 +1,7 @@
 import time
 
+from graficos import gerar_grafico_cpu
+
 from analise import (
     calcular_media_cpu,
     calcular_maximo_cpu,
@@ -202,6 +204,12 @@ def consultar_analise():
 
     input("\nPressione Enter para voltar ao menu...")
 
+def consultar_grafico_cpu():
+    registros = ler_historico()
+    limpar_tela()
+    gerar_grafico_cpu(registros)
+    input("\nPressione Enter para voltar ao menu...")
+
 def monitorar(
     limite_cpu,
     limite_memoria,
@@ -280,6 +288,9 @@ def main():
         elif opcao == "4":
             print("\nEncerrando o programa...")
             break
+
+        elif opcao == "5":
+            consultar_grafico_cpu()
 
         else:
             print("\nOpção inválida!")

@@ -900,5 +900,55 @@ patch(
 
         mock_consultar.assert_called_once()
 
+    @patch("monitor.input")
+    @patch("monitor.gerar_grafico_cpu")
+    @patch("monitor.limpar_tela")
+    @patch("monitor.ler_historico")
+    def test_consultar_grafico_cpu(
+        self, mock_ler, mock_limpar, mock_grafico, mock_input
+    ):
+        registros = [
+            {
+                "Data": "2026-12-05",
+                "Horário": "10:00:00",
+                "CPU": "30.0"
+            }
+        ]
+
+        mock_ler.return_value = registros
+
+        monitor.consultar_grafico_cpu()
+
+        mock_ler.assert_called_once()
+        mock_limpar.assert_called_once()
+        mock_grafico.assert_called_once_with(registros)
+        mock_input.assert_called_once_with(
+            "\nPressione Enter para voltar ao menu..."
+        )
+
+    @patch("monitor.input", side_effect=["5", "4"])
+    @patch("monitor.consultar_grafico_cpu")
+    @patch("monitor.exibir_menu")
+    @patch("monitor.exibir_cabecalho")
+    @patch("monitor.limpar_tela")
+    @patch("monitor.carregar_configuracoes")
+    @patch("monitor.configurar_logging")
+    def test_main_consultar_grafico_cpu(
+        self, mock_logging, mock_config, mock_limpar,
+        mock_cabecalho, mock_menu, mock_grafico, mock_input
+    ):
+        mock_config.return_value = {
+            "limites": {
+                "cpu": 80,
+                "memoria": 80,
+                "disco": 80
+            },
+            "intervalo": 1
+        }
+
+        monitor.main()
+
+        mock_grafico.assert_called_once()
+
 if __name__ == "__main__":
     unittest.main()

@@ -76,3 +76,4 @@ def exibir_menu():
     print("2 - Consultar histórico")
     print("3 - Consultar análise")
     print("4 - Sair")
+    print("5 - Gerar gráfico de CPU")
