@@ -7,19 +7,30 @@ Projeto desenvolvido em Python para monitorar o uso de recursos do computador, c
 - Monitoramento do uso da CPU.
 - Monitoramento do uso da memória RAM.
 - Monitoramento do uso do disco.
-- Configuração de limites personalizados para CPU, memória e disco.
+- Configuração de limites personalizados por meio de arquivo JSON.
 - Identificação de uso elevado dos recursos.
+- Identificação de recursos próximos dos limites configurados.
 - Identificação da normalização dos recursos.
-- Registro de alertas em arquivo de log (`alerta.log`).
-- Prevenção de alertas repetidos enquanto um recurso permanece acima do limite.
+- Prevenção de alertas repetidos.
+- Registro de alertas em arquivos de log com rotação.
+- Armazenamento do histórico de monitoramento em arquivo CSV.
+- Consulta ao histórico de utilização dos recursos.
+- Análise estatística dos dados históricos.
+- Geração de gráficos de utilização da CPU.
+- Interface interativa por meio de menu no terminal.
 
 ## Tecnologias utilizadas
 
 - Python
-- psutil
-- unittest
-- Git e GitHub
-- Linux (Ubuntu)
+- psutil — coleta de informações do sistema.
+- Matplotlib — geração de gráficos.
+- unittest — testes automatizados.
+- unittest.mock — simulação de funções durante os testes.
+- Coverage.py — análise da cobertura dos testes.
+- Git e GitHub — versionamento e hospedagem do projeto.
+- Linux (Ubuntu) — ambiente de desenvolvimento.
+- JSON e CSV — configuração e armazenamento do histórico.
+- Logging — registro de eventos e alertas.
 
 ## Estrutura do projeto
 
@@ -27,22 +38,36 @@ O projeto foi organizado em módulos para separar as responsabilidades e facilit
 
 | Arquivo | Responsabilidade |
 |---|---|
-| `monitor.py` | Executa o monitoramento e coordena os módulos. |
+| `monitor.py` | Executa o programa e coordena os módulos. |
 | `coleta.py` | Realiza a coleta dos dados de CPU, memória RAM e disco. |
-| `funcoes.py` | Contém as funções de validação, identificação de alertas e registro de eventos. |
-| `interface.py` | Contém as funções responsáveis pela apresentação das informações no terminal. |
-| `test_coleta.py` | Contém os testes automatizados das funções de coleta. |
-| `test_funcoes.py` | Contém os testes automatizados das funções de validação e controle de alertas. |
-| `test_interface.py` | Contém os testes automatizados das funções de interface. |
-| `test_monitor.py` | Contém os testes de integração do monitoramento. |
+| `configuracao.py` | Carrega e valida as configurações do programa. |
+| `config.json` | Armazena os limites dos recursos e o intervalo de monitoramento. |
+| `funcoes.py` | Contém funções de validação, identificação e controle de alertas. |
+| `interface.py` | Apresenta as informações e o menu no terminal. |
+| `logs.py` | Configura o sistema de registro de eventos e alertas. |
+| `historico.py` | Registra e consulta o histórico de utilização dos recursos. |
+| `analise.py` | Calcula estatísticas dos dados históricos. |
+| `graficos.py` | Gera gráficos de utilização da CPU. |
+| `test_coleta.py` | Testa as funções de coleta. |
+| `test_configuracao.py` | Testa o carregamento e a validação das configurações. |
+| `test_funcoes.py` | Testa as funções de validação e controle de alertas. |
+| `test_interface.py` | Testa as funções da interface. |
+| `test_logs.py` | Testa a configuração do sistema de logging. |
+| `test_historico.py` | Testa o registro e a consulta do histórico. |
+| `test_analise.py` | Testa os cálculos estatísticos. |
+| `test_graficos.py` | Testa a geração dos gráficos. |
+| `test_monitor.py` | Testa a integração e o funcionamento do monitor. |
 | `requirements.txt` | Lista as dependências do projeto. |
+| `.coveragerc` | Define as configurações da ferramenta Coverage.py. |
+| `.gitignore` | Define os arquivos e diretórios ignorados pelo Git. |
 
 ## Requisitos
 
 - Linux (Ubuntu ou outra distribuição).
 - Python 3.10 ou superior.
 - pip (gerenciador de pacotes Python).
-- Biblioteca psutil.
+- psutil — coleta de informações do sistema.
+- Matplotlib — geração de gráficos.
 
 ## Instalação
 
@@ -73,6 +98,10 @@ source .venv/bin/activate
 Instale as dependências:
 
 ```bash
+python -m pip install --upgrade pip
+```
+
+```bash
 pip install -r requirements.txt
 ```
 
@@ -98,6 +127,20 @@ O valor padrão é de 80%, mas o usuário pode definir um limite entre 0 e 100%.
 
 Quando o uso de um recurso ultrapassa o limite configurado, o programa identifica a situação como um alerta.
 
+## Histórico de monitoramento
+
+O programa armazena os dados coletados durante o monitoramento no arquivo `historico.csv`.
+
+Cada registro contém:
+
+- Data da coleta.
+- Horário da coleta.
+- Utilização da CPU.
+- Utilização da memória RAM.
+- Utilização do disco.
+
+Esses registros permitem consultar o histórico de utilização dos recursos e realizar análises estatísticas.
+
 ## Registro de alertas
 
 O programa registra os alertas e as normalizações dos recursos no arquivo `alerta.log`.
@@ -112,8 +155,8 @@ Cada registro contém:
 Exemplo:
 
 ```text
-2026-11-05 08:35:24 - uso do disco elevado: 77.0%
-2026-11-05 08:36:10 - Disco normalizado: 48.0%
+2026-12-01 14:47:23,325 - WARNING - Uso do disco elevado: 77.0%
+2026-12-01 14:48:10,125 - WARNING - Disco normalizado: 48.0%
 ```
 
 O arquivo permite consultar o histórico de eventos identificados pelo monitor.
@@ -122,20 +165,23 @@ O arquivo permite consultar o histórico de eventos identificados pelo monitor.
 
 O projeto utiliza a biblioteca `unittest`, nativa do Python, para verificar o funcionamento das funções e a integração entre os módulos.
 
-Atualmente, o projeto possui **36 testes automatizados**, distribuídos entre testes unitários e testes de integração.
+Atualmente, o projeto possui **110 testes automatizados**, distribuídos entre testes unitários e testes de integração.
 
 Os testes verificam:
 
 - Validação dos limites de utilização.
 - Escolha entre limites padrão e personalizados.
 - Identificação de uso elevado da CPU, memória RAM e disco.
-- Identificação de situações normais dos recursos.
-- Normalização dos recursos.
-- Controle de alertas repetidos e normalizações.
-- Registro de alertas em arquivo.
+- Identificação de recursos próximos dos limites configurados.
+- Identificação de situações normais e normalização dos recursos.
+- Controle de alertas repetidos.
+- Registro de alertas e configuração do sistema de logging.
+- Configuração da rotação dos arquivos de log.
 - Coleta de dados da CPU, memória RAM e disco.
-- Apresentação do cabeçalho, recursos, status e rodapé no terminal.
-- Limpeza da tela do terminal.
+- Registro e consulta do histórico de monitoramento em CSV.
+- Cálculo de médias e valores máximos de utilização dos recursos.
+- Geração de gráficos de utilização da CPU.
+- Apresentação das informações e funcionamento do menu no terminal.
 - Configuração dos limites durante a inicialização do monitor.
 - Integração entre coleta, processamento dos dados e apresentação das informações.
 - Comportamento do monitor diante de alertas e normalizações.
@@ -177,3 +223,22 @@ Testes de integração:
 ```bash
 python -m unittest -v test_monitor.py
 ```
+
+### Análise de cobertura dos testes
+
+O projeto utiliza o Coverage.py para medir a cobertura dos testes automatizados, identificando quais partes do código foram executadas durante os testes.
+
+Para executar os testes com análise de cobertura:
+
+```bash
+coverage erase
+coverage run -m unittest
+```
+
+Para visualizar o relatório:
+
+```bash
+coverage report -m
+```
+
+O projeto alcançou **100% de cobertura de código** nos módulos configurados para análise, incluindo a verificação de linhas e desvios condicionais (*branches*).
