@@ -26,4 +26,4 @@ jobs:
         run: coverage run -m unittest discover -v
 
       - name: Exibir cobertura
-        run: coverage report
+        run: coverage report --fail-under=100
