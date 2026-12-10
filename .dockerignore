@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.git/
+.github/
+htmlcov/
+.coverage
+.pytest_cache/
+.mutmut-cache/
+test_*.py
+*.sql
