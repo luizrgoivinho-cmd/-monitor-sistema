@@ -1,0 +1,11 @@
+services:
+  monitor:
+    build: .
+    container_name: monitor-sistemas
+    stdin_open: true
+    tty: true
+    environment:
+      - DISPLAY=${DISPLAY}
+    volumes:
+      - .:/app
+      - /tmp/.X11-unix:/tmp/.X11-unix

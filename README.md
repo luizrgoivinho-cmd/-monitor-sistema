@@ -1,6 +1,8 @@
 # Monitor de Sistemas
 
-Projeto desenvolvido em Python para monitorar o uso de recursos do computador, como CPU, memória RAM e disco, identificando situações de uso elevado e registrando alertas.
+Projeto desenvolvido em Python para monitorar o uso de recursos do computador, como CPU, memória RAM e disco, identificando situações de utilização elevada e registrando alertas.
+
+O projeto também possui suporte ao Docker e Docker Compose, permitindo executar a aplicação em containers.
 
 ## Funcionalidades
 
@@ -8,7 +10,7 @@ Projeto desenvolvido em Python para monitorar o uso de recursos do computador, c
 - Monitoramento do uso da memória RAM.
 - Monitoramento do uso do disco.
 - Configuração de limites personalizados por meio de arquivo JSON.
-- Identificação de uso elevado dos recursos.
+- Identificação de utilização elevada dos recursos.
 - Identificação de recursos próximos dos limites configurados.
 - Identificação da normalização dos recursos.
 - Prevenção de alertas repetidos.
@@ -18,6 +20,8 @@ Projeto desenvolvido em Python para monitorar o uso de recursos do computador, c
 - Análise estatística dos dados históricos.
 - Geração de gráficos de utilização da CPU.
 - Interface interativa por meio de menu no terminal.
+- Execução da aplicação utilizando Docker e Docker Compose.
+- Persistência dos arquivos de histórico e log por meio de volumes.
 
 ## Tecnologias utilizadas
 
@@ -28,6 +32,9 @@ Projeto desenvolvido em Python para monitorar o uso de recursos do computador, c
 - unittest.mock — simulação de funções durante os testes.
 - Coverage.py — análise da cobertura dos testes.
 - Git e GitHub — versionamento e hospedagem do projeto.
+- GitHub Actions — integração contínua e execução automatizada dos testes.
+- Docker — criação e execução de containers.
+- Docker Compose — gerenciamento da execução da aplicação.
 - Linux (Ubuntu) — ambiente de desenvolvimento.
 - JSON e CSV — configuração e armazenamento do histórico.
 - Logging — registro de eventos e alertas.
@@ -48,28 +55,32 @@ O projeto foi organizado em módulos para separar as responsabilidades e facilit
 | `historico.py` | Registra e consulta o histórico de utilização dos recursos. |
 | `analise.py` | Calcula estatísticas dos dados históricos. |
 | `graficos.py` | Gera gráficos de utilização da CPU. |
-| `test_coleta.py` | Testa as funções de coleta. |
-| `test_configuracao.py` | Testa o carregamento e a validação das configurações. |
-| `test_funcoes.py` | Testa as funções de validação e controle de alertas. |
-| `test_interface.py` | Testa as funções da interface. |
-| `test_logs.py` | Testa a configuração do sistema de logging. |
-| `test_historico.py` | Testa o registro e a consulta do histórico. |
-| `test_analise.py` | Testa os cálculos estatísticos. |
-| `test_graficos.py` | Testa a geração dos gráficos. |
-| `test_monitor.py` | Testa a integração e o funcionamento do monitor. |
-| `requirements.txt` | Lista as dependências do projeto. |
+| `test_*.py` | Arquivos de testes unitários e de integração. |
+| `test_integracao.py` | Testa a integração entre os módulos do projeto. |
+| `requirements.txt` | Lista as dependências do projeto e desenvolvimento. |
+| `requirements-docker.txt` | Lista as dependências necessárias para a imagem Docker. |
+| `Dockerfile` | Define a construção da imagem Docker. |
+| `.dockerignore` | Define os arquivos ignorados durante a construção da imagem. |
+| `compose.yaml` | Define a configuração de execução com Docker Compose. |
 | `.coveragerc` | Define as configurações da ferramenta Coverage.py. |
 | `.gitignore` | Define os arquivos e diretórios ignorados pelo Git. |
+| `setup.cfg` | Armazena configurações utilizadas pelas ferramentas do projeto. |
+| `.github/workflows/test.yml` | Configura a execução automatizada dos testes pelo GitHub Actions. |
 
 ## Requisitos
 
-- Linux (Ubuntu ou outra distribuição).
-- Python 3.10 ou superior.
-- pip (gerenciador de pacotes Python).
-- psutil — coleta de informações do sistema.
-- Matplotlib — geração de gráficos.
+Para execução local:
 
-## Instalação
+- Linux (Ubuntu ou outra distribuição).
+- Python 3.14 ou superior.
+- pip (gerenciador de pacotes Python).
+
+Para execução com containers:
+
+- Docker.
+- Docker Compose.
+
+## Instalação local
 
 Clone o repositório:
 
@@ -77,7 +88,7 @@ Clone o repositório:
 git clone https://github.com/luizrgoivinho-cmd/-monitor-sistema.git
 ```
 
-Entre na pasta:
+Entre na pasta do projeto:
 
 ```bash
 cd ./-monitor-sistema
@@ -99,13 +110,10 @@ Instale as dependências:
 
 ```bash
 python -m pip install --upgrade pip
-```
-
-```bash
 pip install -r requirements.txt
 ```
 
-## Execução
+## Execução local
 
 Execute o programa:
 
@@ -113,9 +121,59 @@ Execute o programa:
 python monitor.py
 ```
 
+## Execução com Docker
+
+O projeto possui um Dockerfile que permite construir uma imagem contendo o ambiente necessário para executar a aplicação.
+
+### Construir a imagem
+
+Na raiz do projeto, execute:
+
+```bash
+sudo docker build -t monitor-sistemas .
+```
+
+### Executar o container
+
+```bash
+sudo docker run -it --rm -v "$(pwd):/app" monitor-sistemas
+```
+
+O volume compartilha a pasta do projeto com o container, permitindo preservar os arquivos de histórico e log no computador.
+
+## Execução com Docker Compose
+
+O Docker Compose facilita a execução da aplicação sem precisar informar manualmente todas as configurações do container.
+
+### Iniciar a aplicação
+
+Em ambientes Linux com servidor gráfico X11, libere temporariamente o acesso gráfico:
+
+```bash
+xhost +local:docker
+```
+
+Execute a aplicação:
+
+```bash
+sudo docker compose run --rm monitor
+```
+
+A configuração utiliza um volume para compartilhar a pasta do projeto com o container, permitindo preservar os arquivos de histórico e log no computador.
+
+O acesso gráfico permite utilizar a funcionalidade de geração de gráficos da aplicação.
+
+Após terminar de utilizar a aplicação, revogue a autorização gráfica:
+
+```bash
+xhost -local:docker
+```
+
+**Observação:** o acesso gráfico depende de um ambiente Linux com X11 e de uma variável `DISPLAY` configurada. Em ambientes Wayland ou sem interface gráfica, podem ser necessários ajustes adicionais.
+
 ## Configuração dos limites
 
-Ao iniciar o programa, o usuário pode escolher entre utilizar os limites padrão ou personalizar os valores de uso dos recursos.
+Ao iniciar o programa, o usuário pode escolher entre utilizar os limites padrão ou personalizar os valores de utilização dos recursos.
 
 Os limites podem ser configurados individualmente para:
 
@@ -221,6 +279,12 @@ python -m unittest -v test_interface.py
 Testes de integração:
 
 ```bash
+python -m unittest -v test_integracao.py
+```
+
+Testes do monitor:
+
+```bash
 python -m unittest -v test_monitor.py
 ```
 
@@ -232,7 +296,7 @@ Para executar os testes com análise de cobertura:
 
 ```bash
 coverage erase
-coverage run -m unittest
+coverage run -m unittest discover -v
 ```
 
 Para visualizar o relatório:
@@ -242,3 +306,17 @@ coverage report -m
 ```
 
 O projeto alcançou **100% de cobertura de código** nos módulos configurados para análise, incluindo a verificação de linhas e desvios condicionais (*branches*).
+
+## Integração contínua
+
+O projeto utiliza GitHub Actions para automatizar a execução dos testes a cada atualização enviada para a branch `master`.
+
+O fluxo automatizado realiza:
+
+- Preparação do ambiente Python.
+- Instalação das dependências.
+- Execução dos 110 testes automatizados.
+- Verificação da cobertura de código.
+- Validação do requisito mínimo de 100% de cobertura.
+
+Essa automação ajuda a identificar problemas antes que alterações sejam integradas ao repositório principal.
