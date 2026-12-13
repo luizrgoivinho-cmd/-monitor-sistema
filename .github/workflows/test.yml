@@ -5,6 +5,8 @@ on:
   push:
     branches:
       - master
+    tags:
+      - 'v*'
 
 jobs:
   testes:
@@ -45,9 +47,21 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
+      - name: Definir tags Docker
+        id: vars
+        run: |
+          {
+            echo 'tags<<EOF'
+            if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+              echo "luizrgoivinho/monitor-sistemas:${GITHUB_REF_NAME#v}"
+            fi
+            echo "luizrgoivinho/monitor-sistemas:latest"
+            echo EOF
+          } >> "$GITHUB_OUTPUT"
+
       - name: Construir e publicar imagem
         uses: docker/build-push-action@v6
         with:
           context: .
           push: true
-          tags: luizrgoivinho/monitor-sistemas:latest
+          tags: ${{ steps.vars.outputs.tags }}
