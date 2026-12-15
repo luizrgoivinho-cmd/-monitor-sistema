@@ -6,6 +6,12 @@ services:
     tty: true
     environment:
       - DISPLAY=${DISPLAY}
+      - DIRETORIO_DADOS=/dados
     volumes:
       - .:/app
+      - monitor-dados:/dados
       - /tmp/.X11-unix:/tmp/.X11-unix
+
+volumes:
+  monitor-dados:
+    external: true

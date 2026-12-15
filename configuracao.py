@@ -1,4 +1,6 @@
 import json
+import os
+from caminhos import DIRETORIO_DADOS
 
 
 def validar_limite(valor, recurso):
@@ -12,7 +14,10 @@ def validar_limite(valor, recurso):
         
 def carregar_configuracoes():
     try:
-        with open("config.json", "r") as arquivo:
+        with open(
+            os.path.join(DIRETORIO_DADOS, "config.json"),
+            "r"
+        ) as arquivo:
             configuracoes = json.load(arquivo)
 
         limite_cpu = configuracoes["limites"]["cpu"]
