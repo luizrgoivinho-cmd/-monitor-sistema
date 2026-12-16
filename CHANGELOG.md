@@ -2,6 +2,17 @@
 
 Todas as mudanças importantes deste projeto serão documentadas neste arquivo.
 
+## [1.2] - 2026-12-16
+
+### Adicionado
+- Persistência de dados utilizando volumes Docker.
+- Armazenamento de histórico, configurações e logs em diretório persistente.
+- Suporte à variável de ambiente `DIRETORIO_DADOS` para configurar o local de armazenamento.
+
+### Melhorado
+- Preservação dos dados mesmo após a remoção e recriação dos containers.
+- Organização dos caminhos de armazenamento em um módulo dedicado (`caminhos.py`).
+
 ## [1.1] - 2026-12-14
 
 ### Adicionado
