@@ -48,6 +48,7 @@ O projeto foi organizado em módulos para separar as responsabilidades e facilit
 | `monitor.py` | Executa o programa e coordena os módulos. |
 | `coleta.py` | Realiza a coleta dos dados de CPU, memória RAM e disco. |
 | `configuracao.py` | Carrega e valida as configurações do programa. |
+| `caminhos.py` | Define o diretório utilizado para armazenar os dados da aplicação. |
 | `config.json` | Armazena os limites dos recursos e o intervalo de monitoramento. |
 | `funcoes.py` | Contém funções de validação, identificação e controle de alertas. |
 | `interface.py` | Apresenta as informações e o menu no terminal. |
@@ -123,9 +124,9 @@ python monitor.py
 
 ## Execução com Docker
 
-O projeto possui um Dockerfile que permite construir uma imagem contendo o ambiente necessário para executar a aplicação.
+O projeto pode ser executado utilizando uma imagem construída localmente ou uma imagem publicada no Docker Hub.
 
-### Construir a imagem
+### Construir a imagem localmente
 
 Na raiz do projeto, execute:
 
@@ -133,17 +134,78 @@ Na raiz do projeto, execute:
 sudo docker build -t monitor-sistemas .
 ```
 
-### Executar o container
+### Executar a imagem local
 
 ```bash
 sudo docker run -it --rm -v "$(pwd):/app" monitor-sistemas
 ```
 
-O volume compartilha a pasta do projeto com o container, permitindo preservar os arquivos de histórico e log no computador.
+O volume compartilha a pasta do projeto com o container, permitindo preservar os arquivos de histórico, configuração e log no computador.
+
+### Utilizar a imagem publicada no Docker Hub
+
+As imagens oficiais do projeto estão disponíveis em:
+
+https://hub.docker.com/r/luizrgoivinho/monitor-sistemas
+
+Para baixar a versão 1.2:
+
+```bash
+sudo docker pull luizrgoivinho/monitor-sistemas:1.2
+```
+
+Também é possível utilizar a tag `latest` para obter a versão mais recente publicada:
+
+```bash
+sudo docker pull luizrgoivinho/monitor-sistemas:latest
+```
+
+### Executar a imagem publicada com persistência de dados
+
+Crie o volume Docker:
+
+```bash
+sudo docker volume create monitor-dados
+```
+
+Em ambientes Linux com servidor gráfico X11, libere o acesso gráfico:
+
+```bash
+xhost +local:docker
+```
+
+Execute a aplicação:
+
+```bash
+sudo docker run --rm -it \
+  -e DISPLAY=$DISPLAY \
+  -e DIRETORIO_DADOS=/dados \
+  -v /tmp/.X11-unix:/tmp/.X11-unix \
+  -v monitor-dados:/dados \
+  luizrgoivinho/monitor-sistemas:1.2
+```
+
+O volume `monitor-dados` armazena os arquivos de histórico, configuração e log, preservando os dados mesmo após a remoção do container.
+
+Após terminar de utilizar a aplicação, revogue a autorização gráfica:
+
+```bash
+xhost -local:docker
+```
 
 ## Execução com Docker Compose
 
-O Docker Compose facilita a execução da aplicação sem precisar informar manualmente todas as configurações do container.
+O Docker Compose permite executar a aplicação utilizando as configurações definidas no arquivo `compose.yaml`.
+
+### Preparar o volume de dados
+
+Antes da primeira execução, crie o volume externo:
+
+```bash
+sudo docker volume create monitor-dados
+```
+
+Esse volume armazena os dados da aplicação e permanece disponível mesmo após a remoção dos containers.
 
 ### Iniciar a aplicação
 
@@ -153,15 +215,15 @@ Em ambientes Linux com servidor gráfico X11, libere temporariamente o acesso gr
 xhost +local:docker
 ```
 
-Execute a aplicação:
+Execute:
 
 ```bash
-sudo docker compose run --rm monitor
+sudo docker compose run --build --rm monitor
 ```
 
-A configuração utiliza um volume para compartilhar a pasta do projeto com o container, permitindo preservar os arquivos de histórico e log no computador.
+O parâmetro `--build` constrói a imagem localmente antes da execução.
 
-O acesso gráfico permite utilizar a funcionalidade de geração de gráficos da aplicação.
+O Docker Compose conecta o volume `monitor-dados` ao diretório `/dados` dentro do container.
 
 Após terminar de utilizar a aplicação, revogue a autorização gráfica:
 
@@ -170,6 +232,7 @@ xhost -local:docker
 ```
 
 **Observação:** o acesso gráfico depende de um ambiente Linux com X11 e de uma variável `DISPLAY` configurada. Em ambientes Wayland ou sem interface gráfica, podem ser necessários ajustes adicionais.
+
 
 ## Configuração dos limites
 
@@ -309,7 +372,7 @@ O projeto alcançou **100% de cobertura de código** nos módulos configurados p
 
 ## Integração contínua
 
-O projeto utiliza GitHub Actions para automatizar a execução dos testes a cada atualização enviada para a branch `master`.
+O projeto utiliza GitHub Actions para automatizar a execução dos testes e a publicação das imagens Docker.
 
 O fluxo automatizado realiza:
 
@@ -320,3 +383,19 @@ O fluxo automatizado realiza:
 - Validação do requisito mínimo de 100% de cobertura.
 
 Essa automação ajuda a identificar problemas antes que alterações sejam integradas ao repositório principal.
+
+### Publicação automática no Docker Hub
+
+Após a aprovação dos testes, o GitHub Actions constrói e publica automaticamente a imagem Docker no Docker Hub, conforme o evento que acionou o fluxo.
+
+O processo funciona da seguinte maneira:
+
+- **Atualizações na branch `master`:** publicam a imagem com a tag `latest`.
+- **Envio de tags de versão (`v*`):** publicam a imagem com a respectiva versão e também atualizam a tag `latest`.
+
+Por exemplo, ao enviar a tag `v1.2`, o fluxo publica as imagens:
+
+- `luizrgoivinho/monitor-sistemas:1.2`
+- `luizrgoivinho/monitor-sistemas:latest`
+
+As imagens publicadas estão disponíveis no [Docker Hub](https://hub.docker.com/r/luizrgoivinho/monitor-sistemas).
