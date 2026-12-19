@@ -2,8 +2,8 @@ import os
 
 
 def limpar_tela():
-    os.system("clear")
-
+    if os.isatty(1) and os.getenv("TERM"):
+        os.system("clear")
 
 def exibir_cabecalho():
     print("=" * 35)

@@ -22,6 +22,7 @@ O projeto também possui suporte ao Docker e Docker Compose, permitindo executar
 - Interface interativa por meio de menu no terminal.
 - Execução da aplicação utilizando Docker e Docker Compose.
 - Persistência dos arquivos de histórico e log por meio de volumes.
+- Execução do monitoramento em segundo plano como serviço Linux utilizando systemd.
 
 ## Tecnologias utilizadas
 
@@ -36,6 +37,7 @@ O projeto também possui suporte ao Docker e Docker Compose, permitindo executar
 - Docker — criação e execução de containers.
 - Docker Compose — gerenciamento da execução da aplicação.
 - Linux (Ubuntu) — ambiente de desenvolvimento.
+- systemd — gerenciamento da execução do monitor como serviço em segundo plano no Linux.
 - JSON e CSV — configuração e armazenamento do histórico.
 - Logging — registro de eventos e alertas.
 
@@ -46,6 +48,7 @@ O projeto foi organizado em módulos para separar as responsabilidades e facilit
 | Arquivo | Responsabilidade |
 |---|---|
 | `monitor.py` | Executa o programa e coordena os módulos. |
+| `servico.py` | Inicia o monitoramento diretamente, sem o menu interativo, permitindo sua execução como serviço em segundo plano. |
 | `coleta.py` | Realiza a coleta dos dados de CPU, memória RAM e disco. |
 | `configuracao.py` | Carrega e valida as configurações do programa. |
 | `caminhos.py` | Define o diretório utilizado para armazenar os dados da aplicação. |
@@ -57,6 +60,7 @@ O projeto foi organizado em módulos para separar as responsabilidades e facilit
 | `analise.py` | Calcula estatísticas dos dados históricos. |
 | `graficos.py` | Gera gráficos de utilização da CPU. |
 | `test_*.py` | Arquivos de testes unitários e de integração. |
+| `test_servico.py` | Testa o funcionamento do módulo de execução como serviço. |
 | `test_integracao.py` | Testa a integração entre os módulos do projeto. |
 | `requirements.txt` | Lista as dependências do projeto e desenvolvimento. |
 | `requirements-docker.txt` | Lista as dependências necessárias para a imagem Docker. |
@@ -121,6 +125,79 @@ Execute o programa:
 ```bash
 python monitor.py
 ```
+
+## Execução como serviço no Linux (systemd)
+
+O projeto também permite executar o monitoramento em segundo plano utilizando o `systemd`, sem a necessidade de manter o menu interativo aberto.
+
+### Criar o arquivo de serviço
+
+Crie o arquivo de configuração:
+
+```bash
+sudo nano /etc/systemd/system/monitor-sistemas.service
+```
+
+Adicione a configuração abaixo, substituindo `SEU_USUARIO` e `/caminho/para/monitor-sistemas` pelos dados do seu ambiente:
+
+```ini
+[Unit]
+Description=Monitor de Sistemas em Python
+After=network.target
+
+[Service]
+Type=simple
+User=SEU_USUARIO
+WorkingDirectory=/caminho/para/monitor-sistemas
+ExecStart=/caminho/para/monitor-sistemas/.venv/bin/python /caminho/para/monitor-sistemas/servico.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+```
+
+### Atualizar o systemd e iniciar o serviço
+
+Após salvar o arquivo, atualize as configurações:
+
+```bash
+sudo systemctl daemon-reload
+```
+
+Inicie o monitoramento:
+
+```bash
+sudo systemctl start monitor-sistemas
+```
+
+### Consultar o estado do serviço
+
+```bash
+systemctl status monitor-sistemas
+```
+
+### Consultar os registros do serviço
+
+```bash
+journalctl -u monitor-sistemas -n 30 --no-pager
+```
+
+### Controlar a execução
+
+Para interromper o monitoramento:
+
+```bash
+sudo systemctl stop monitor-sistemas
+```
+
+Para reiniciar o serviço:
+
+```bash
+sudo systemctl restart monitor-sistemas
+```
+
+**Observação:** o serviço pode ser iniciado e interrompido manualmente. Para configurá-lo para iniciar automaticamente junto com o sistema operacional, utilize `sudo systemctl enable monitor-sistemas`.
 
 ## Execução com Docker
 
@@ -286,7 +363,7 @@ O arquivo permite consultar o histórico de eventos identificados pelo monitor.
 
 O projeto utiliza a biblioteca `unittest`, nativa do Python, para verificar o funcionamento das funções e a integração entre os módulos.
 
-Atualmente, o projeto possui **110 testes automatizados**, distribuídos entre testes unitários e testes de integração.
+Atualmente, o projeto possui **115 testes automatizados**, distribuídos entre testes unitários e testes de integração.
 
 Os testes verificam:
 
@@ -306,6 +383,7 @@ Os testes verificam:
 - Configuração dos limites durante a inicialização do monitor.
 - Integração entre coleta, processamento dos dados e apresentação das informações.
 - Comportamento do monitor diante de alertas e normalizações.
+- Funcionamento do módulo de execução como serviço, incluindo tratamento de configurações inválidas ou ausentes.
 
 Os testes de coleta utilizam `unittest.mock` para simular as chamadas da biblioteca `psutil`, permitindo verificar o comportamento das funções sem depender dos valores reais do computador.
 
@@ -378,7 +456,7 @@ O fluxo automatizado realiza:
 
 - Preparação do ambiente Python.
 - Instalação das dependências.
-- Execução dos 110 testes automatizados.
+- Execução dos 115 testes automatizados.
 - Verificação da cobertura de código.
 - Validação do requisito mínimo de 100% de cobertura.
 

@@ -14,11 +14,26 @@ from interface import (
 
 class TestarInterface(unittest.TestCase):
 
+    @patch("interface.os.getenv", return_value="xterm")
+    @patch("interface.os.isatty", return_value=True)
     @patch("interface.os.system")
-    def test_limpar_tela(self, mock_system):
+    def test_limpar_tela_terminal_interativo(
+        self, mock_system, mock_isatty, mock_getenv
+    ):
         limpar_tela()
 
         mock_system.assert_called_once_with("clear")
+
+
+    @patch("interface.os.getenv", return_value=None)
+    @patch("interface.os.isatty", return_value=False)
+    @patch("interface.os.system")
+    def test_nao_limpar_tela_servico(
+        self, mock_system, mock_isatty, mock_getenv
+    ):
+        limpar_tela()
+
+        mock_system.assert_not_called()
 
     def test_exibir_cabecalho(self):
         with patch("builtins.print") as mock_print:
