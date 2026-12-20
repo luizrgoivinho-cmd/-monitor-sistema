@@ -9,3 +9,5 @@ htmlcov/
 .mutmut-cache/
 test_*.py
 *.sql
+*.log
+*.csv
