@@ -51,6 +51,52 @@ from interface import (
     exibir_menu
 )
 
+def processar_recurso(
+    nome,
+    valor,
+    limite,
+    verificar_alerta_recurso,
+    estados_alerta,
+    estados_proximidade,
+    mensagem_normalizacao,
+    mensagem_proximidade_normalizacao
+):
+    alerta = verificar_alerta_recurso(valor, limite)
+
+    proximidade = (
+        None if alerta is not None
+        else verificar_proximidade(valor, limite)
+    )
+
+    alertas = []
+    novos_alertas = []
+
+    if alerta is not None:
+        estados_proximidade[nome] = False
+
+    else:
+        novos, estados_proximidade[nome] = controlar_alerta(
+            estados_proximidade[nome],
+            proximidade,
+            mensagem_proximidade_normalizacao
+        )
+
+        alertas.extend(novos)
+        novos_alertas.extend(novos)
+
+    novos, estados_alerta[nome] = controlar_alerta(
+        estados_alerta[nome],
+        alerta,
+        mensagem_normalizacao
+    )
+
+    if alerta is not None:
+        alertas.append(alerta)
+
+    novos_alertas.extend(novos)
+
+    return alertas, novos_alertas
+
 def executar_ciclo(
     limite_cpu,
     limite_memoria,
@@ -73,97 +119,46 @@ def executar_ciclo(
     alertas = []
     novos_alertas = []
 
-    alerta_cpu = verificar_cpu(cpu, limite_cpu)
-    proximidade_cpu = (
-        None if alerta_cpu is not None
-        else verificar_proximidade(cpu, limite_cpu)
+    alertas_cpu, novos_cpu = processar_recurso(
+        nome="cpu",
+        valor=cpu,
+        limite=limite_cpu,
+        verificar_alerta_recurso=verificar_cpu,
+        estados_alerta=estados_alerta,
+        estados_proximidade=estados_proximidade,
+        mensagem_normalizacao=normalizar_cpu(cpu),
+        mensagem_proximidade_normalizacao="CPU voltou à faixa normal."
     )
 
-    if alerta_cpu is not None:
-        estados_proximidade["cpu"] = False
-    else:
-        novos, estados_proximidade["cpu"] = controlar_alerta(
-            estados_proximidade["cpu"],
-            proximidade_cpu,
-            "CPU voltou à faixa normal."
-        )
-
-        alertas.extend(novos)
-        novos_alertas.extend(novos)
-
-    novos, estados_alerta["cpu"] = controlar_alerta(
-        estados_alerta["cpu"],
-        alerta_cpu,
-        normalizar_cpu(cpu)
+    alertas_memoria, novos_memoria = processar_recurso(
+        nome="memoria",
+        valor=memoria.percent,
+        limite=limite_memoria,
+        verificar_alerta_recurso=verificar_memoria,
+        estados_alerta=estados_alerta,
+        estados_proximidade=estados_proximidade,
+        mensagem_normalizacao=f"Memória RAM normalizada: {memoria.percent}%",
+        mensagem_proximidade_normalizacao="Memória RAM voltou à faixa normal."
     )
 
-    if alerta_cpu is not None:
-        alertas.append(alerta_cpu)
-
-    novos_alertas.extend(novos)
-    alerta_memoria = verificar_memoria(
-        memoria.percent, limite_memoria
+    alertas_disco, novos_disco = processar_recurso(
+        nome="disco",
+        valor=disco,
+        limite=limite_disco,
+        verificar_alerta_recurso=verificar_disco,
+        estados_alerta=estados_alerta,
+        estados_proximidade=estados_proximidade,
+        mensagem_normalizacao=f"Disco normalizado: {disco}%",
+        mensagem_proximidade_normalizacao="Disco voltou à faixa normal."
     )
 
-    proximidade_memoria = (
-        None if alerta_memoria is not None
-        else verificar_proximidade(
-            memoria.percent, limite_memoria
-        )
-    )
+    alertas.extend(alertas_cpu)
+    alertas.extend(alertas_memoria)
+    alertas.extend(alertas_disco)
 
-    if alerta_memoria is not None:
-        estados_proximidade["memoria"] = False
-    else:
-        novos, estados_proximidade["memoria"] = controlar_alerta(
-            estados_proximidade["memoria"],
-            proximidade_memoria,
-            "Memória RAM voltou à faixa normal."
-        )
-
-        alertas.extend(novos)
-        novos_alertas.extend(novos)
-
-    novos, estados_alerta["memoria"] = controlar_alerta(
-        estados_alerta["memoria"],
-        alerta_memoria,
-        f"Memória RAM normalizada: {memoria.percent}%"
-    )
-
-    if alerta_memoria is not None:
-        alertas.append(alerta_memoria)
-
-    novos_alertas.extend(novos)
-
-    alerta_disco = verificar_disco(disco, limite_disco)
-
-    proximidade_disco = (
-        None if alerta_disco is not None
-        else verificar_proximidade(disco, limite_disco)
-    )
-
-    if alerta_disco is not None:
-        estados_proximidade["disco"] = False
-    else:
-        novos, estados_proximidade["disco"] = controlar_alerta(
-            estados_proximidade["disco"],
-            proximidade_disco,
-            "Disco voltou à faixa normal."
-        )
-
-        alertas.extend(novos)
-        novos_alertas.extend(novos)
-
-    novos, estados_alerta["disco"] = controlar_alerta(
-        estados_alerta["disco"],
-        alerta_disco,
-        f"Disco normalizado: {disco}%"
-    )
-
-    if alerta_disco is not None:
-        alertas.append(alerta_disco)
-
-    novos_alertas.extend(novos)
+    novos_alertas.extend(novos_cpu)
+    novos_alertas.extend(novos_memoria)
+    novos_alertas.extend(novos_disco)
 
     exibir_status(alertas)
 
