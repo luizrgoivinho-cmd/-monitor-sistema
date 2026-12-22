@@ -1,32 +1,35 @@
 # Monitor de Sistemas
 
-Projeto desenvolvido em Python para monitorar o uso de recursos do computador, como CPU, memória RAM e disco, identificando situações de utilização elevada e registrando alertas.
+Monitor de recursos computacionais desenvolvido em Python, com coleta e análise da utilização de CPU, memória RAM e disco.
 
-O projeto também possui suporte ao Docker e Docker Compose, permitindo executar a aplicação em containers.
+A aplicação identifica situações de utilização elevada, monitora recursos próximos dos limites configurados e registra alertas e normalizações. Também oferece histórico de utilização, análise estatística e geração de gráficos.
 
-## Funcionalidades
+O projeto conta com testes automatizados, integração contínua com GitHub Actions e suporte à execução em containers Docker e Docker Compose, além da possibilidade de execução em segundo plano utilizando systemd no Linux.
 
-- Monitoramento do uso da CPU.
-- Monitoramento do uso da memória RAM.
-- Monitoramento do uso do disco.
-- Configuração de limites personalizados por meio de arquivo JSON.
-- Identificação de utilização elevada dos recursos.
-- Identificação de recursos próximos dos limites configurados.
-- Identificação da normalização dos recursos.
+## Principais recursos
+
+- Monitoramento de CPU, memória RAM e disco.
+- Configuração personalizada dos limites de utilização.
+- Identificação de alertas, proximidade dos limites e normalizações.
 - Prevenção de alertas repetidos.
-- Registro de alertas em arquivos de log com rotação.
-- Armazenamento do histórico de monitoramento em arquivo CSV.
-- Consulta ao histórico de utilização dos recursos.
-- Análise estatística dos dados históricos.
-- Geração de gráficos de utilização da CPU.
-- Interface interativa por meio de menu no terminal.
-- Execução da aplicação utilizando Docker e Docker Compose.
-- Persistência dos arquivos de histórico e log por meio de volumes.
-- Execução do monitoramento em segundo plano como serviço Linux utilizando systemd.
+- Registro de eventos com rotação de logs.
+- Histórico persistente em CSV.
+- Análise estatística e geração de gráficos.
+- Execução local, com Docker ou Docker Compose.
+- Execução em segundo plano com systemd.
+- Testes automatizados com 100% de cobertura nos módulos analisados.
+
+## Tecnologias principais
+
+Python · psutil · Matplotlib · unittest · Coverage.py · Git · GitHub Actions · Docker · Docker Compose · Linux · systemd
+
+**Docker Hub:** https://hub.docker.com/r/luizrgoivinho/monitor-sistemas
+
+**Histórico de versões:** consulte o arquivo `CHANGELOG.md`.
 
 ## Tecnologias utilizadas
 
-- Python
+- Python — linguagem utilizada no desenvolvimento.
 - psutil — coleta de informações do sistema.
 - Matplotlib — geração de gráficos.
 - unittest — testes automatizados.
@@ -37,13 +40,13 @@ O projeto também possui suporte ao Docker e Docker Compose, permitindo executar
 - Docker — criação e execução de containers.
 - Docker Compose — gerenciamento da execução da aplicação.
 - Linux (Ubuntu) — ambiente de desenvolvimento.
-- systemd — gerenciamento da execução do monitor como serviço em segundo plano no Linux.
+- systemd — gerenciamento da execução do monitor como serviço em segundo plano.
 - JSON e CSV — configuração e armazenamento do histórico.
 - Logging — registro de eventos e alertas.
 
 ## Estrutura do projeto
 
-O projeto foi organizado em módulos para separar as responsabilidades e facilitar a manutenção do código.
+O projeto foi organizado em módulos para separar responsabilidades e facilitar a manutenção do código.
 
 | Arquivo | Responsabilidade |
 |---|---|
@@ -59,9 +62,7 @@ O projeto foi organizado em módulos para separar as responsabilidades e facilit
 | `historico.py` | Registra e consulta o histórico de utilização dos recursos. |
 | `analise.py` | Calcula estatísticas dos dados históricos. |
 | `graficos.py` | Gera gráficos de utilização da CPU. |
-| `test_*.py` | Arquivos de testes unitários e de integração. |
-| `test_servico.py` | Testa o funcionamento do módulo de execução como serviço. |
-| `test_integracao.py` | Testa a integração entre os módulos do projeto. |
+| `test_*.py` | Contém os arquivos de testes unitários e de integração. |
 | `requirements.txt` | Lista as dependências do projeto e desenvolvimento. |
 | `requirements-docker.txt` | Lista as dependências necessárias para a imagem Docker. |
 | `Dockerfile` | Define a construção da imagem Docker. |
@@ -77,7 +78,7 @@ O projeto foi organizado em módulos para separar as responsabilidades e facilit
 Para execução local:
 
 - Linux (Ubuntu ou outra distribuição).
-- Python 3.14 ou superior.
+- Python 3.14.
 - pip (gerenciador de pacotes Python).
 
 Para execução com containers:
@@ -217,7 +218,7 @@ sudo docker build -t monitor-sistemas .
 sudo docker run -it --rm -v "$(pwd):/app" monitor-sistemas
 ```
 
-O volume compartilha a pasta do projeto com o container, permitindo preservar os arquivos de histórico, configuração e log no computador.
+O volume compartilha a pasta do projeto com o container, permitindo utilizar os arquivos de histórico, configuração e log armazenados no diretório compartilhado.
 
 ### Utilizar a imagem publicada no Docker Hub
 
@@ -225,16 +226,16 @@ As imagens oficiais do projeto estão disponíveis em:
 
 https://hub.docker.com/r/luizrgoivinho/monitor-sistemas
 
-Para baixar a versão 1.2:
-
-```bash
-sudo docker pull luizrgoivinho/monitor-sistemas:1.2
-```
-
-Também é possível utilizar a tag `latest` para obter a versão mais recente publicada:
+Para baixar a versão mais recente:
 
 ```bash
 sudo docker pull luizrgoivinho/monitor-sistemas:latest
+```
+
+Para baixar uma versão específica, como a 1.2:
+
+```bash
+sudo docker pull luizrgoivinho/monitor-sistemas:1.2
 ```
 
 ### Executar a imagem publicada com persistência de dados
@@ -245,13 +246,13 @@ Crie o volume Docker:
 sudo docker volume create monitor-dados
 ```
 
-Em ambientes Linux com servidor gráfico X11, libere o acesso gráfico:
+Em ambientes Linux com servidor gráfico X11, libere temporariamente o acesso gráfico:
 
 ```bash
 xhost +local:docker
 ```
 
-Execute a aplicação:
+Execute a aplicação utilizando a versão mais recente:
 
 ```bash
 sudo docker run --rm -it \
@@ -259,7 +260,7 @@ sudo docker run --rm -it \
   -e DIRETORIO_DADOS=/dados \
   -v /tmp/.X11-unix:/tmp/.X11-unix \
   -v monitor-dados:/dados \
-  luizrgoivinho/monitor-sistemas:1.2
+  luizrgoivinho/monitor-sistemas:latest
 ```
 
 O volume `monitor-dados` armazena os arquivos de histórico, configuração e log, preservando os dados mesmo após a remoção do container.
@@ -309,7 +310,6 @@ xhost -local:docker
 ```
 
 **Observação:** o acesso gráfico depende de um ambiente Linux com X11 e de uma variável `DISPLAY` configurada. Em ambientes Wayland ou sem interface gráfica, podem ser necessários ajustes adicionais.
-
 
 ## Configuração dos limites
 
