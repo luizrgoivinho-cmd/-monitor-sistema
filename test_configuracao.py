@@ -156,6 +156,16 @@ class TestarConfiguracao(unittest.TestCase):
             ):
                 carregar_configuracoes()
 
+    def test_estrutura_principal_invalida(self):
+        dados = "[]"
+
+        with patch("builtins.open", mock_open(read_data=dados)):
+            with self.assertRaisesRegex(
+                ValueError,
+                "A configuração deve ser um objeto JSON."
+            ):
+                carregar_configuracoes()
+
     def test_json_invalido(self):
         dados = """
         {

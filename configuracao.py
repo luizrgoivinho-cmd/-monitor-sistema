@@ -20,6 +20,11 @@ def carregar_configuracoes():
         ) as arquivo:
             configuracoes = json.load(arquivo)
 
+        if not isinstance(configuracoes, dict):
+            raise ValueError(
+                "A configuração deve ser um objeto JSON."
+            )
+
         limite_cpu = configuracoes["limites"]["cpu"]
         validar_limite(limite_cpu, "CPU")
 
