@@ -9,6 +9,16 @@ from configuracao import (
 
 class TestarConfiguracao(unittest.TestCase):
 
+    def test_limites_nulo(self):
+        dados = '{"limites": null, "intervalo": 1}'
+
+        with patch("builtins.open", mock_open(read_data=dados)):
+            with self.assertRaisesRegex(
+                ValueError,
+                "A seção 'limites' deve ser um objeto JSON."
+            ):
+                carregar_configuracoes()
+
     def test_validar_limite_valido(self):
         self.assertIsNone(validar_limite(80, "CPU"))
         self.assertIsNone(validar_limite(0, "CPU"))

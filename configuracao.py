@@ -25,6 +25,13 @@ def carregar_configuracoes():
                 "A configuração deve ser um objeto JSON."
             )
 
+        if "limites" in configuracoes and not isinstance(
+            configuracoes["limites"], dict
+        ):
+            raise ValueError(
+                "A seção 'limites' deve ser um objeto JSON."
+            )
+
         limite_cpu = configuracoes["limites"]["cpu"]
         validar_limite(limite_cpu, "CPU")
 
