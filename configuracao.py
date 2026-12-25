@@ -1,5 +1,6 @@
 import json
 import os
+import math
 from caminhos import DIRETORIO_DADOS
 
 
@@ -11,7 +12,7 @@ def validar_limite(valor, recurso):
         raise ValueError(
             f"O limite de {recurso} deve estar entre 0 e 100."
         )
-        
+
 def carregar_configuracoes():
     try:
         with open(
@@ -45,6 +46,9 @@ def carregar_configuracoes():
 
         if not isinstance(intervalo, (int, float)) or isinstance(intervalo, bool):
             raise ValueError("O intervalo deve ser numérico.")
+
+        if not math.isfinite(intervalo):
+            raise ValueError("O intervalo deve ser um número finito.")
 
         if intervalo <= 0:
             raise ValueError("O intervalo deve ser maior que zero.")
