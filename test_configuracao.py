@@ -111,6 +111,27 @@ class TestarConfiguracao(unittest.TestCase):
                 ):
                     carregar_configuracoes()
 
+    def test_intervalo_inteiro_muito_grande(self):
+        intervalo = "1" + ("0" * 1000)
+
+        dados = f"""
+        {{
+            "limites": {{
+                "cpu": 80,
+                "memoria": 80,
+                "disco": 80
+            }},
+            "intervalo": {intervalo}
+        }}
+        """
+
+        with patch("builtins.open", mock_open(read_data=dados)):
+            with self.assertRaisesRegex(
+                ValueError,
+                "O intervalo deve ser um número finito."
+            ):
+                carregar_configuracoes()
+
     def test_carregar_limites_invalidos(self):
         for recurso, valor in [
             ("cpu", 150),

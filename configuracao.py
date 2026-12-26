@@ -47,7 +47,12 @@ def carregar_configuracoes():
         if not isinstance(intervalo, (int, float)) or isinstance(intervalo, bool):
             raise ValueError("O intervalo deve ser numérico.")
 
-        if not math.isfinite(intervalo):
+        try:
+            finito = math.isfinite(intervalo)
+        except OverflowError:
+            finito = False
+
+        if not finito:
             raise ValueError("O intervalo deve ser um número finito.")
 
         if intervalo <= 0:
