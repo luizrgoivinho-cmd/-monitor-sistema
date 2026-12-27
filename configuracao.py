@@ -8,6 +8,14 @@ def validar_limite(valor, recurso):
     if not isinstance(valor, (int, float)) or isinstance(valor, bool):
         raise ValueError(f"O limite de {recurso} deve ser numérico.")
 
+    try:
+        finito = math.isfinite(valor)
+    except OverflowError:
+        finito = False
+
+    if not finito:
+        raise ValueError(f"O limite de {recurso} deve ser um número finito.")
+
     if not 0 <= valor <= 100:
         raise ValueError(
             f"O limite de {recurso} deve estar entre 0 e 100."

@@ -137,8 +137,12 @@ class TestarConfiguracao(unittest.TestCase):
             ("cpu", 150),
             ("memoria", -10),
             ("disco", "alto"),
-            ("cpu", True)
+            ("cpu", True),
+            ("cpu", float("nan")),
+            ("memoria", float("inf")),
+            ("disco", 10**1000)
         ]:
+
             dados = {
                 "limites": {
                     "cpu": 80,
