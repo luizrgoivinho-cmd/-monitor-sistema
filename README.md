@@ -363,7 +363,7 @@ O arquivo permite consultar o histórico de eventos identificados pelo monitor.
 
 O projeto utiliza a biblioteca `unittest`, nativa do Python, para verificar o funcionamento das funções e a integração entre os módulos.
 
-Atualmente, o projeto possui **115 testes automatizados**, distribuídos entre testes unitários e testes de integração.
+Atualmente, o projeto possui **119 testes automatizados**, distribuídos entre testes unitários e testes de integração.
 
 Os testes verificam:
 
@@ -399,34 +399,70 @@ python -m unittest discover -v
 
 ### Executar os testes de um módulo específico
 
-Testes das funções:
+**Testes das funções:**
 
 ```bash
 python -m unittest -v test_funcoes.py
 ```
 
-Testes da coleta:
+**Testes da coleta:**
 
 ```bash
 python -m unittest -v test_coleta.py
 ```
 
-Testes da interface:
+**Testes da interface:**
 
 ```bash
 python -m unittest -v test_interface.py
 ```
 
-Testes de integração:
+**Testes de integração:**
 
 ```bash
 python -m unittest -v test_integracao.py
 ```
 
-Testes do monitor:
+**Testes do monitor:**
 
 ```bash
 python -m unittest -v test_monitor.py
+```
+
+**Testes de análise:**
+
+```bash
+python -m unittest -v test_analise.py
+```
+
+**Testes de configuração:**
+
+```bash
+python -m unittest -v test_configuracao.py
+```
+
+**Testes de gráficos:**
+
+```bash
+python -m unittest -v test_graficos.py
+```
+
+**Testes do histórico:**
+
+```bash
+python -m unittest -v test_historico.py
+```
+
+**Testes de logs:**
+
+```bash
+python -m unittest -v test_logs.py
+```
+
+**Testes do serviço:**
+
+```bash
+python -m unittest -v test_servico.py
 ```
 
 ### Análise de cobertura dos testes
@@ -456,7 +492,7 @@ O fluxo automatizado realiza:
 
 - Preparação do ambiente Python.
 - Instalação das dependências.
-- Execução dos 115 testes automatizados.
+- Execução dos 119 testes automatizados.
 - Verificação da cobertura de código.
 - Validação do requisito mínimo de 100% de cobertura.
 
