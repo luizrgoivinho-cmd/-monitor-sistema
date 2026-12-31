@@ -11,3 +11,4 @@ source =
     monitor
     graficos
     servico
+    healthcheck

@@ -1,6 +1,7 @@
 from configuracao import carregar_configuracoes
 from logs import configurar_logging
 from monitor import monitorar
+from healthcheck import registrar_processo
 
 
 def main():
@@ -29,6 +30,8 @@ def main():
         "memoria": False,
         "disco": False
     }
+
+    registrar_processo()
 
     monitorar(
         limite_cpu,

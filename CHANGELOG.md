@@ -2,6 +2,19 @@
 
 Todas as mudanças importantes deste projeto serão documentadas neste arquivo.
 
+## [1.3] - 2026-12-31
+
+### Adicionado
+- Módulo `healthcheck.py` para verificar a integridade do processo principal.
+- Registro de PID e horário de criação do processo para evitar falsos resultados em casos de reutilização de PID.
+- Health Check automático no Docker utilizando a instrução `HEALTHCHECK`.
+- Testes automatizados para os cenários de saúde, falha e execução direta do módulo.
+
+### Melhorado
+- Monitoramento do estado do container, permitindo identificar situações `healthy` e `unhealthy`.
+- Recuperação automática do estado `healthy` após a normalização da verificação.
+- Cobertura de testes ampliada para 132 testes, mantendo 100% de cobertura.
+
 ## [1.2] - 2026-12-16
 
 ### Adicionado

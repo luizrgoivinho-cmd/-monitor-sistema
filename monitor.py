@@ -1,5 +1,5 @@
 import time
-
+from healthcheck import registrar_processo
 from graficos import gerar_grafico_cpu
 
 from analise import (
@@ -256,6 +256,8 @@ def main():
         "memoria": False,
         "disco": False
     }
+
+    registrar_processo()
 
     while True:
         limpar_tela()

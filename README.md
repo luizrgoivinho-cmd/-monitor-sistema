@@ -17,6 +17,7 @@ O projeto conta com testes automatizados, integração contínua com GitHub Acti
 - Análise estatística e geração de gráficos.
 - Execução local, com Docker ou Docker Compose.
 - Execução em segundo plano com systemd.
+- Health Check para verificar a integridade do processo principal.
 - Testes automatizados com 100% de cobertura nos módulos analisados.
 
 ## Tecnologias principais
@@ -52,6 +53,7 @@ O projeto foi organizado em módulos para separar responsabilidades e facilitar 
 |---|---|
 | `monitor.py` | Executa o programa e coordena os módulos. |
 | `servico.py` | Inicia o monitoramento diretamente, sem o menu interativo, permitindo sua execução como serviço em segundo plano. |
+| `healthcheck.py` | Verifica a integridade do processo principal da aplicação. |
 | `coleta.py` | Realiza a coleta dos dados de CPU, memória RAM e disco. |
 | `configuracao.py` | Carrega e valida as configurações do programa. |
 | `caminhos.py` | Define o diretório utilizado para armazenar os dados da aplicação. |
@@ -65,7 +67,7 @@ O projeto foi organizado em módulos para separar responsabilidades e facilitar 
 | `test_*.py` | Contém os arquivos de testes unitários e de integração. |
 | `requirements.txt` | Lista as dependências do projeto e desenvolvimento. |
 | `requirements-docker.txt` | Lista as dependências necessárias para a imagem Docker. |
-| `Dockerfile` | Define a construção da imagem Docker. |
+| `Dockerfile` | Define a construção da imagem Docker e a configuração do Health Check. |
 | `.dockerignore` | Define os arquivos ignorados durante a construção da imagem. |
 | `compose.yaml` | Define a configuração de execução com Docker Compose. |
 | `.coveragerc` | Define as configurações da ferramenta Coverage.py. |
@@ -232,10 +234,10 @@ Para baixar a versão mais recente:
 sudo docker pull luizrgoivinho/monitor-sistemas:latest
 ```
 
-Para baixar uma versão específica, como a 1.2:
+Para baixar a versão 1.3:
 
 ```bash
-sudo docker pull luizrgoivinho/monitor-sistemas:1.2
+sudo docker pull luizrgoivinho/monitor-sistemas:1.3
 ```
 
 ### Executar a imagem publicada com persistência de dados
@@ -293,15 +295,21 @@ Em ambientes Linux com servidor gráfico X11, libere temporariamente o acesso gr
 xhost +local:docker
 ```
 
-Execute:
+Inicie a aplicação em segundo plano:
 
 ```bash
-sudo docker compose run --build --rm monitor
+sudo docker compose up --build -d
 ```
 
-O parâmetro `--build` constrói a imagem localmente antes da execução.
+O parâmetro `--build` constrói a imagem localmente antes da execução, enquanto `-d` mantém o container em segundo plano.
 
 O Docker Compose conecta o volume `monitor-dados` ao diretório `/dados` dentro do container.
+
+Para acompanhar os registros da aplicação:
+
+```bash
+sudo docker compose logs -f monitor
+```
 
 Após terminar de utilizar a aplicação, revogue a autorização gráfica:
 
@@ -310,6 +318,38 @@ xhost -local:docker
 ```
 
 **Observação:** o acesso gráfico depende de um ambiente Linux com X11 e de uma variável `DISPLAY` configurada. Em ambientes Wayland ou sem interface gráfica, podem ser necessários ajustes adicionais.
+
+### Verificar a saúde do container
+
+O projeto possui um Health Check configurado no `Dockerfile`, permitindo que o Docker verifique periodicamente se o processo principal da aplicação continua ativo.
+
+O estado do container pode ser consultado com:
+
+```bash
+sudo docker inspect --format='{{.State.Status}} | {{.State.Health.Status}}' monitor-sistemas
+```
+
+Os estados possíveis são:
+
+- `healthy` — o processo principal está ativo e passou na verificação.
+- `unhealthy` — as verificações consecutivas falharam.
+- `starting` — o Docker ainda está aguardando as primeiras verificações.
+
+Para consultar o histórico das verificações:
+
+```bash
+sudo docker inspect --format='{{json .State.Health}}' monitor-sistemas
+```
+
+O Health Check verifica a existência e a identidade do processo principal, mas não garante que todas as funcionalidades internas da aplicação estejam operando corretamente.
+
+Para interromper e remover o container:
+
+```bash
+sudo docker compose down
+```
+
+O volume externo `monitor-dados` não é removido por esse comando, preservando os dados da aplicação.
 
 ## Configuração dos limites
 
@@ -363,7 +403,7 @@ O arquivo permite consultar o histórico de eventos identificados pelo monitor.
 
 O projeto utiliza a biblioteca `unittest`, nativa do Python, para verificar o funcionamento das funções e a integração entre os módulos.
 
-Atualmente, o projeto possui **119 testes automatizados**, distribuídos entre testes unitários e testes de integração.
+Atualmente, o projeto possui **132 testes automatizados**, distribuídos entre testes unitários e testes de integração.
 
 Os testes verificam:
 
@@ -384,6 +424,7 @@ Os testes verificam:
 - Integração entre coleta, processamento dos dados e apresentação das informações.
 - Comportamento do monitor diante de alertas e normalizações.
 - Funcionamento do módulo de execução como serviço, incluindo tratamento de configurações inválidas ou ausentes.
+- Verificação da integridade do processo principal, incluindo PID, horário de criação, processos inexistentes e situações de falha.
 
 Os testes de coleta utilizam `unittest.mock` para simular as chamadas da biblioteca `psutil`, permitindo verificar o comportamento das funções sem depender dos valores reais do computador.
 
@@ -465,6 +506,12 @@ python -m unittest -v test_logs.py
 python -m unittest -v test_servico.py
 ```
 
+**Testes do Health Check:**
+
+```bash
+python -m unittest -v test_healthcheck.py
+```
+
 ### Análise de cobertura dos testes
 
 O projeto utiliza o Coverage.py para medir a cobertura dos testes automatizados, identificando quais partes do código foram executadas durante os testes.
@@ -492,7 +539,7 @@ O fluxo automatizado realiza:
 
 - Preparação do ambiente Python.
 - Instalação das dependências.
-- Execução dos 119 testes automatizados.
+- Execução dos 132 testes automatizados.
 - Verificação da cobertura de código.
 - Validação do requisito mínimo de 100% de cobertura.
 
@@ -507,9 +554,9 @@ O processo funciona da seguinte maneira:
 - **Atualizações na branch `master`:** publicam a imagem com a tag `latest`.
 - **Envio de tags de versão (`v*`):** publicam a imagem com a respectiva versão e também atualizam a tag `latest`.
 
-Por exemplo, ao enviar a tag `v1.2`, o fluxo publica as imagens:
+Por exemplo, ao enviar a tag `v1.3`, o fluxo publica as imagens:
 
-- `luizrgoivinho/monitor-sistemas:1.2`
+- `luizrgoivinho/monitor-sistemas:1.3`
 - `luizrgoivinho/monitor-sistemas:latest`
 
 As imagens publicadas estão disponíveis no [Docker Hub](https://hub.docker.com/r/luizrgoivinho/monitor-sistemas).
