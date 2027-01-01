@@ -1,4 +1,8 @@
+
+
 # Monitor de Sistemas
+
+**Versão atual: 1.3**
 
 Monitor de recursos computacionais desenvolvido em Python, com coleta e análise da utilização de CPU, memória RAM e disco.
 
@@ -17,16 +21,8 @@ O projeto conta com testes automatizados, integração contínua com GitHub Acti
 - Análise estatística e geração de gráficos.
 - Execução local, com Docker ou Docker Compose.
 - Execução em segundo plano com systemd.
-- Health Check para verificar a integridade do processo principal.
-- Testes automatizados com 100% de cobertura nos módulos analisados.
-
-## Tecnologias principais
-
-Python · psutil · Matplotlib · unittest · Coverage.py · Git · GitHub Actions · Docker · Docker Compose · Linux · systemd
-
-**Docker Hub:** https://hub.docker.com/r/luizrgoivinho/monitor-sistemas
-
-**Histórico de versões:** consulte o arquivo `CHANGELOG.md`.
+- Health Check para verificar se o processo principal continua ativo e validar sua identidade.
+- 132 testes automatizados e 100% de cobertura nos módulos configurados para análise.
 
 ## Tecnologias utilizadas
 
@@ -53,7 +49,7 @@ O projeto foi organizado em módulos para separar responsabilidades e facilitar 
 |---|---|
 | `monitor.py` | Executa o programa e coordena os módulos. |
 | `servico.py` | Inicia o monitoramento diretamente, sem o menu interativo, permitindo sua execução como serviço em segundo plano. |
-| `healthcheck.py` | Verifica a integridade do processo principal da aplicação. |
+| `healthcheck.py` | Verifica se o processo principal está ativo e valida sua identidade por meio do PID e do horário de criação. |
 | `coleta.py` | Realiza a coleta dos dados de CPU, memória RAM e disco. |
 | `configuracao.py` | Carrega e valida as configurações do programa. |
 | `caminhos.py` | Define o diretório utilizado para armazenar os dados da aplicação. |
@@ -200,7 +196,19 @@ Para reiniciar o serviço:
 sudo systemctl restart monitor-sistemas
 ```
 
-**Observação:** o serviço pode ser iniciado e interrompido manualmente. Para configurá-lo para iniciar automaticamente junto com o sistema operacional, utilize `sudo systemctl enable monitor-sistemas`.
+Para configurar a inicialização automática junto com o sistema operacional:
+
+```bash
+sudo systemctl enable monitor-sistemas
+```
+
+Para desativar a inicialização automática:
+
+```bash
+sudo systemctl disable monitor-sistemas
+```
+
+**Observação:** o serviço pode ser iniciado e interrompido manualmente. O comando `enable` configura sua inicialização automática durante a inicialização do sistema, enquanto `disable` remove essa configuração.
 
 ## Execução com Docker
 
@@ -275,41 +283,45 @@ xhost -local:docker
 
 ## Execução com Docker Compose
 
-O Docker Compose permite executar a aplicação utilizando as configurações definidas no arquivo `compose.yaml`.
+O Docker Compose permite construir e executar a aplicação utilizando as configurações definidas no arquivo `compose.yaml`.
 
 ### Preparar o volume de dados
 
-Antes da primeira execução, crie o volume externo:
+Antes da primeira execução, crie o volume externo utilizado para armazenar os dados da aplicação:
 
 ```bash
 sudo docker volume create monitor-dados
 ```
 
-Esse volume armazena os dados da aplicação e permanece disponível mesmo após a remoção dos containers.
+### Liberar o acesso gráfico
 
-### Iniciar a aplicação
-
-Em ambientes Linux com servidor gráfico X11, libere temporariamente o acesso gráfico:
+Em ambientes Linux com servidor gráfico X11, libere temporariamente o acesso gráfico para o Docker:
 
 ```bash
 xhost +local:docker
 ```
 
-Inicie a aplicação em segundo plano:
+### Iniciar a aplicação
+
+Na raiz do projeto, execute:
 
 ```bash
-sudo docker compose up --build -d
+sudo docker compose up --build
 ```
 
-O parâmetro `--build` constrói a imagem localmente antes da execução, enquanto `-d` mantém o container em segundo plano.
+O Docker Compose construirá a imagem, caso necessário, e iniciará o container utilizando as configurações do arquivo `compose.yaml`.
 
-O Docker Compose conecta o volume `monitor-dados` ao diretório `/dados` dentro do container.
+### Encerrar a aplicação
 
-Para acompanhar os registros da aplicação:
+Para interromper a execução, pressione `Ctrl + C` no terminal.
+
+Depois, remova o container:
 
 ```bash
-sudo docker compose logs -f monitor
+sudo docker compose down
 ```
+
+O volume externo `monitor-dados` não é removido por esse comando, preservando os dados da aplicação.
 
 Após terminar de utilizar a aplicação, revogue a autorização gráfica:
 
@@ -317,16 +329,35 @@ Após terminar de utilizar a aplicação, revogue a autorização gráfica:
 xhost -local:docker
 ```
 
-**Observação:** o acesso gráfico depende de um ambiente Linux com X11 e de uma variável `DISPLAY` configurada. Em ambientes Wayland ou sem interface gráfica, podem ser necessários ajustes adicionais.
+**Observação:** o acesso gráfico depende de um ambiente Linux com X11 ou XWayland e de uma variável `DISPLAY` configurada. Em ambientes sem servidor gráfico, podem ser necessários ajustes adicionais.
 
-### Verificar a saúde do container
+## Verificar a saúde do container
 
-O projeto possui um Health Check configurado no `Dockerfile`, permitindo que o Docker verifique periodicamente se o processo principal da aplicação continua ativo.
+O projeto possui um Health Check configurado no `Dockerfile`, permitindo que o Docker verifique periodicamente se o processo principal da aplicação continua ativo e valide sua identidade.
 
-O estado do container pode ser consultado com:
+A verificação é executada com os seguintes parâmetros:
+
+- **Intervalo:** 30 segundos entre as verificações.
+- **Timeout:** 5 segundos para cada execução.
+- **Start period:** 10 segundos de tolerância durante a inicialização.
+- **Retries:** 3 falhas consecutivas antes de marcar o container como `unhealthy`.
+
+Para consultar os containers em execução:
+
+```bash
+sudo docker ps
+```
+
+Para consultar o estado do container iniciado pelo Docker Compose:
 
 ```bash
 sudo docker inspect --format='{{.State.Status}} | {{.State.Health.Status}}' monitor-sistemas
+```
+
+Se a aplicação tiver sido iniciada diretamente com `docker run`, utilize o ID ou o nome do container apresentado pelo comando `docker ps`:
+
+```bash
+sudo docker inspect --format='{{.State.Status}} | {{.State.Health.Status}}' ID_OU_NOME_DO_CONTAINER
 ```
 
 Os estados possíveis são:
@@ -335,21 +366,13 @@ Os estados possíveis são:
 - `unhealthy` — as verificações consecutivas falharam.
 - `starting` — o Docker ainda está aguardando as primeiras verificações.
 
-Para consultar o histórico das verificações:
+Para consultar o histórico das verificações, utilize:
 
 ```bash
-sudo docker inspect --format='{{json .State.Health}}' monitor-sistemas
+sudo docker inspect --format='{{json .State.Health}}' ID_OU_NOME_DO_CONTAINER
 ```
 
 O Health Check verifica a existência e a identidade do processo principal, mas não garante que todas as funcionalidades internas da aplicação estejam operando corretamente.
-
-Para interromper e remover o container:
-
-```bash
-sudo docker compose down
-```
-
-O volume externo `monitor-dados` não é removido por esse comando, preservando os dados da aplicação.
 
 ## Configuração dos limites
 
@@ -552,7 +575,7 @@ Após a aprovação dos testes, o GitHub Actions constrói e publica automaticam
 O processo funciona da seguinte maneira:
 
 - **Atualizações na branch `master`:** publicam a imagem com a tag `latest`.
-- **Envio de tags de versão (`v*`):** publicam a imagem com a respectiva versão e também atualizam a tag `latest`.
+- **Envio de tags de versão (`v*`):** publicam a imagem com a respectiva versão, sem o prefixo `v`, e também atualizam a tag `latest`.
 
 Por exemplo, ao enviar a tag `v1.3`, o fluxo publica as imagens:
 
@@ -560,3 +583,4 @@ Por exemplo, ao enviar a tag `v1.3`, o fluxo publica as imagens:
 - `luizrgoivinho/monitor-sistemas:latest`
 
 As imagens publicadas estão disponíveis no [Docker Hub](https://hub.docker.com/r/luizrgoivinho/monitor-sistemas).
+
